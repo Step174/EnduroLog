@@ -16,3 +16,7 @@ build/
 .vscode/
 __pycache__/
 *.tmp
+
+# Временные файлы подписи и кэш Qoder/Qwen
+dist/
+.qoder-input-images/
