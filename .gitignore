@@ -1,0 +1,18 @@
+﻿# Готовые сборки и логи
+releases/
+*.apk
+*.aab
+*.log
+
+# Секретные ключи подписи (остаются только локально на ПК!)
+keystore/
+*.keystore
+*.jks
+
+# Временные папки сборки и кэш
+build/
+.gradle/
+.idea/
+.vscode/
+__pycache__/
+*.tmp

@@ -1,0 +1,225 @@
+{
+  "boot": {
+    "bridge": true,
+    "motos": 2,
+    "theme": "tactical",
+    "screen": "screen-garage"
+  },
+  "01_garage_360": {
+    "bannerHidden": true,
+    "hours": "47,5",
+    "meta": "Год: 2022 • 300 см³ • 2T",
+    "nextPct": "60%"
+  },
+  "02_maintenance_360": {
+    "missing": true
+  },
+  "03_intervals_modal_360": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "03_iv_rows": [
+    {
+      "title": "Замена масла в КПП",
+      "overlap": false
+    },
+    {
+      "title": "Замена масла и сальников (",
+      "overlap": false
+    },
+    {
+      "title": "Прокачка и замена тормозно",
+      "overlap": false
+    },
+    {
+      "title": "Обслуживание воздушного фи",
+      "overlap": false
+    },
+    {
+      "title": "Ревизия поршня и мощностно",
+      "overlap": false
+    }
+  ],
+  "03_iv_count": 5,
+  "04_moto_form_360": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "04_engine_toggle": [
+    {
+      "t": "2Т",
+      "active": false
+    },
+    {
+      "t": "4Т",
+      "active": true
+    }
+  ],
+  "05_ble_modal_360": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "06_maint_form_360": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "06_cat_save": "saved",
+  "06_cat_reopen": "Тормоза",
+  "07_setup_2T_360": {
+    "display": "block",
+    "oil": "1:40",
+    "moto": "1"
+  },
+  "08_setup_4T_360": {
+    "display": "none",
+    "moto": "2"
+  },
+  "12_track_finish_modal": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 132,
+    "bottom": 668,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "14_offline_modal_360": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 68,
+    "bottom": 732,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "15_theme_field-day": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "15_theme_enduro-orange": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "15_theme_tactical": {
+    "cx": 180,
+    "cy": 400,
+    "vw": 360,
+    "vh": 800,
+    "top": 60,
+    "bottom": 740,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "16_reminder_soon": {
+    "hidden": false,
+    "cls": "service-banner soon",
+    "title": "Скоро ТО",
+    "body": "Обслуживание воздушного фильтра — осталось 0,5 м/ч",
+    "pct": "10%",
+    "remain": "Осталось: 0,5 м/ч",
+    "notified": [
+      "notified_2_100203_260"
+    ]
+  },
+  "17_reminder_overdue": {
+    "hidden": false,
+    "cls": "service-banner overdue",
+    "title": "Пора провести ТО!",
+    "pct": "0%",
+    "notified": 1
+  },
+  "19_maintenance_412": {
+    "missing": true
+  },
+  "20_intervals_412": {
+    "cx": 206,
+    "cy": 458,
+    "vw": 412,
+    "vh": 915,
+    "top": 69,
+    "bottom": 846,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  },
+  "21_moto_form_412": {
+    "cx": 206,
+    "cy": 458,
+    "vw": 412,
+    "vh": 915,
+    "top": 69,
+    "bottom": 846,
+    "offX": 0,
+    "offY": 0,
+    "scrollbarWidth": "none",
+    "radius": "16px",
+    "overflowY": "auto"
+  }
+}

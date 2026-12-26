@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnduroLog — Dev-Studio</title>
+  <link rel="stylesheet" href="/dev-studio/studio.css">
+</head>
+<body class="studio-shell">
+  <header id="studio-topbar">
+    <div class="sb-brand"><span class="sb-logo">ENDURO</span><span class="sb-logo-accent">LOG</span> · Dev-Studio</div>
+    <div class="sb-modes" id="sb-modes">
+      <button class="sb-mode" data-mode="test" title="Взаимодействие с приложением: клики, вкладки, свайпы (Alt / Пробел)">👆 Тест (Клики и свайпы)</button>
+      <button class="sb-mode active" data-mode="design" title="Редактирование: выделение и визуальные правки (Alt / Пробел)">✏️ Дизайн</button>
+    </div>
+    <span id="mode-hint" class="sb-hint">Дизайн: клик — выделение элемента</span>
+    <div class="sb-sizes">
+      <button class="sb-size" data-w="360" data-h="800">360×800</button>
+      <button class="sb-size active" data-w="412" data-h="915">412×915</button>
+      <button class="sb-size" data-w="915" data-h="412" data-land="1">Ландшафт</button>
+    </div>
+    <div class="sb-tools">
+      <button id="sb-sim" class="sb-tool" title="Имитировать движение GPS и данные BLE-датчика">▶ Симуляция датчиков</button>
+      <button id="sb-reload" class="sb-tool" title="Перезагрузить превью приложения">⟳ Превью</button>
+      <button id="sb-clear" class="sb-tool" title="Сбросить все несохранённые правки">✕ Сброс</button>
+      <button id="sb-collapse" class="sb-tool sb-tool-primary" title="Свернуть панель — чистый просмотр">⟩⟩ Панель</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="device">
+      <div id="device-label">412 × 915</div>
+      <iframe id="frame" src="/app.html" title="EnduroLog app preview"></iframe>
+    </div>
+  </main>
+
+  <aside id="panel" class="open">
+    <div id="panel-head">
+      <div class="panel-title">Редактор дизайна</div>
+      <button id="panel-close" title="Свернуть">×</button>
+    </div>
+    <nav id="tabs">
+      <button class="tab active" data-tab="inspect">Стили</button>
+      <button class="tab" data-tab="morph">Контролы</button>
+      <button class="tab" data-tab="graphics">Графика</button>
+    </nav>
+    <div id="panel-body">
+      <section class="tabpane active" data-pane="inspect"><div id="inspect-empty" class="hint">Кликните любой элемент в превью, чтобы редактировать его стили.</div><div id="inspect-vars"><div class="subhead">Глобальные переменные :root</div><div id="vars-list"></div></div><div id="inspect-el" class="hidden"></div></section>
+      <section class="tabpane" data-pane="morph"><div id="morph-empty" class="hint">Кликните &lt;input&gt;, &lt;select&gt; или кнопку в превью, чтобы заменить тип контрола.</div><div id="morph-form" class="hidden"></div></section>
+      <section class="tabpane" data-pane="graphics"><div id="gfx-empty" class="hint">Кликните изображение, панель (фон) или SVG-иконку, чтобы заменить графику.</div><div id="gfx-form" class="hidden"></div></section>
+    </div>
+    <footer id="panel-foot">
+      <div id="save-status" class="status">Готово к правкам</div>
+      <button id="btn-save" class="btn-save">💾 Сохранить в исходники</button>
+    </footer>
+  </aside>
+
+  <button id="panel-fab" title="Открыть панель студии" class="hidden">☰</button>
+
+  <div id="quickpop" class="qp hidden" role="dialog" aria-label="Быстрые правки">
+    <div class="qp-head" id="qp-head">
+      <span class="qp-title">Быстрые правки</span>
+      <span class="qp-actions">
+        <button class="qp-reset" id="qp-reset" title="Сбросить все правки элемента">↺ Сброс</button>
+        <button class="qp-close" id="qp-close" title="Закрыть окно">✕</button>
+      </span>
+    </div>
+    <div class="qp-sel" id="qp-sel" title="">—</div>
+    <div class="qp-body" id="qp-body"></div>
+  </div>
+
+  <script src="/dev-studio/studio.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+{
+  "portrait": {
+    "viewport": {
+      "w": 412,
+      "h": 915
+    },
+    "control": {
+      "top": 160,
+      "bottom": 398,
+      "h": 238
+    },
+    "count": 7,
+    "labels": [
+      "Рельеф",
+      "Enduro Тактика",
+      "OSM",
+      "ESRI Спутник",
+      "Google Спутник",
+      "Я.Схема",
+      "Я.Спутник"
+    ],
+    "internalOverflowPx": 0,
+    "lastButtonBottom": 398,
+    "fitsViewport": true,
+    "noClip": true,
+    "buttons": [
+      {
+        "label": "Рельеф",
+        "top": 160,
+        "bottom": 194,
+        "h": 34
+      },
+      {
+        "label": "Enduro Тактика",
+        "top": 194,
+        "bottom": 228,
+        "h": 34
+      },
+      {
+        "label": "OSM",
+        "top": 228,
+        "bottom": 262,
+        "h": 34
+      },
+      {
+        "label": "ESRI Спутник",
+        "top": 262,
+        "bottom": 296,
+        "h": 34
+      },
+      {
+        "label": "Google Спутник",
+        "top": 296,
+        "bottom": 330,
+        "h": 34
+      },
+      {
+        "label": "Я.Схема",
+        "top": 330,
+        "bottom": 364,
+        "h": 34
+      },
+      {
+        "label": "Я.Спутник",
+        "top": 364,
+        "bottom": 398,
+        "h": 34
+      }
+    ],
+    "openAction": "clicked"
+  },
+  "landscape": {
+    "viewport": {
+      "w": 915,
+      "h": 412
+    },
+    "control": {
+      "top": 160,
+      "bottom": 398,
+      "h": 238
+    },
+    "count": 7,
+    "labels": [
+      "Рельеф",
+      "Enduro Тактика",
+      "OSM",
+      "ESRI Спутник",
+      "Google Спутник",
+      "Я.Схема",
+      "Я.Спутник"
+    ],
+    "internalOverflowPx": 0,
+    "lastButtonBottom": 398,
+    "fitsViewport": true,
+    "noClip": true,
+    "buttons": [
+      {
+        "label": "Рельеф",
+        "top": 160,
+        "bottom": 194,
+        "h": 34
+      },
+      {
+        "label": "Enduro Тактика",
+        "top": 194,
+        "bottom": 228,
+        "h": 34
+      },
+      {
+        "label": "OSM",
+        "top": 228,
+        "bottom": 262,
+        "h": 34
+      },
+      {
+        "label": "ESRI Спутник",
+        "top": 262,
+        "bottom": 296,
+        "h": 34
+      },
+      {
+        "label": "Google Спутник",
+        "top": 296,
+        "bottom": 330,
+        "h": 34
+      },
+      {
+        "label": "Я.Схема",
+        "top": 330,
+        "bottom": 364,
+        "h": 34
+      },
+      {
+        "label": "Я.Спутник",
+        "top": 364,
+        "bottom": 398,
+        "h": 34
+      }
+    ],
+    "openAction": "clicked"
+  }
+}

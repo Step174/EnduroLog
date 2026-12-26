@@ -1,0 +1,89 @@
+{
+  "toolbar": {
+    "title": "ОБСЛУЖИВАНИЕ",
+    "titleL": 37,
+    "titleR": 154,
+    "titleW": 117,
+    "titleClipped": false,
+    "actionsL": 160,
+    "actionsR": 342,
+    "vw": 360,
+    "overlapTitleActions": false,
+    "actionsOverflow": false,
+    "btns": [
+      {
+        "txt": "",
+        "l": 160,
+        "r": 188,
+        "w": 28,
+        "h": 28
+      },
+      {
+        "txt": "⚙ Регламенты",
+        "l": 193,
+        "r": 278,
+        "w": 85,
+        "h": 30
+      },
+      {
+        "txt": "+ Запись",
+        "l": 283,
+        "r": 342,
+        "w": 58,
+        "h": 30
+      }
+    ]
+  },
+  "iv": {
+    "sheetScrollH": 1164,
+    "sheetClientH": 678,
+    "rows": [
+      {
+        "title": "Замена масла в двигателе и фил",
+        "titleClipped": false,
+        "metaClipped": false,
+        "mainR": 312,
+        "ctrlL": 48,
+        "overlap": true
+      },
+      {
+        "title": "Замена масла и сальников (вилк",
+        "titleClipped": false,
+        "metaClipped": false,
+        "mainR": 312,
+        "ctrlL": 48,
+        "overlap": true
+      },
+      {
+        "title": "Прокачка и замена тормозной жи",
+        "titleClipped": false,
+        "metaClipped": false,
+        "mainR": 312,
+        "ctrlL": 48,
+        "overlap": true
+      },
+      {
+        "title": "Обслуживание воздушного фильтр",
+        "titleClipped": false,
+        "metaClipped": false,
+        "mainR": 312,
+        "ctrlL": 48,
+        "overlap": true
+      }
+    ]
+  },
+  "motoform": {
+    "sheetScrollH": 840,
+    "sheetClientH": 678,
+    "needsScroll": true,
+    "footerTop": 666,
+    "footerBottom": 739,
+    "vh": 800,
+    "footerVisibleWithoutScroll": true,
+    "footerBtns": [
+      "ОТМЕНА",
+      "СОХРАНИТЬ"
+    ],
+    "footerDisplay": "grid"
+  }
+}
