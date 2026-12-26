@@ -20,3 +20,12 @@ __pycache__/
 # Временные файлы подписи и кэш Qoder/Qwen
 dist/
 .qoder-input-images/
+
+# Базы данных и мусор ОС
+*.db
+.DS_Store
+Thumbs.db
+
+# Артефакты headless-аудита (профили Chrome, скриншоты-временные, probe)
+dev-studio/audit/_chrome_profile*/
+dev-studio/audit/_probe/

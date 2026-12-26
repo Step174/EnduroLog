@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class DBHelper extends SQLiteOpenHelper {
     public static final String DB_NAME = "endurolog.db";
-    public static final int DB_VERSION = 7;
+    public static final int DB_VERSION = 8;
 
     public DBHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
@@ -90,6 +90,7 @@ public class DBHelper extends SQLiteOpenHelper {
                 "interval_hours REAL," +
                 "last_service_hours REAL," +
                 "is_enabled INTEGER DEFAULT 1," +
+                "notified_stage TEXT DEFAULT 'none'," +
                 "FOREIGN KEY(motorcycle_id) REFERENCES motorcycles(id) ON DELETE CASCADE" +
                 ")";
     }
@@ -202,6 +203,27 @@ public class DBHelper extends SQLiteOpenHelper {
         if (oldVersion < 7) {
             migrateToV7(db);
         }
+        if (oldVersion < 8) {
+            migrateToV8(db);
+        }
+    }
+
+    private void migrateToV8(SQLiteDatabase db) {
+        // Регламентное ТО: поле состояния напоминаний + аккуратная инициализация базы отсчёта.
+        addColumnIfMissing(db, "service_intervals", "notified_stage", "TEXT DEFAULT 'none'");
+        // notified_stage для существующих строк без значения -> 'none'.
+        try { db.execSQL("UPDATE service_intervals SET notified_stage = 'none' WHERE notified_stage IS NULL OR notified_stage = ''"); } catch (Exception ignored) {}
+        // last_service_hours = 0/NULL и нет истории ТО этой категории -> берём текущие моточасы мотоцикла
+        // (иначе — часы последней выполненной работы той же категории). Данные пользователя не удаляем.
+        try {
+            db.execSQL(
+                "UPDATE service_intervals SET last_service_hours = COALESCE(" +
+                "  (SELECT MAX(m.hours) FROM maintenance_records m " +
+                "     WHERE m.motorcycle_id = service_intervals.motorcycle_id " +
+                "       AND m.category = service_intervals.category AND m.hours IS NOT NULL), " +
+                "  (SELECT mo.hours FROM motorcycles mo WHERE mo.id = service_intervals.motorcycle_id), 0) " +
+                "WHERE last_service_hours IS NULL OR last_service_hours = 0");
+        } catch (Exception ignored) {}
     }
 
     private void migrateToV7(SQLiteDatabase db) {

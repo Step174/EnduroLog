@@ -8,17 +8,83 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <svg id="enduro-icon-sprite" style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ico-logo-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19 8 7l3.5 6 2.5-4L22 19Z"/><path d="M6.4 12 8 7l2.4 4.2"/></symbol>
+    <symbol id="ico-nav-garage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+    <symbol id="ico-nav-maint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-3 3-2.5-2.5 2.5-3Z"/></symbol>
+    <symbol id="ico-nav-setup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></symbol>
+    <symbol id="ico-nav-tracks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h2.5l2-5 3-3 2.5 2"/></symbol>
+    <symbol id="ico-nav-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="ico-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M5.5 17.5 10 13h3.5l2.5-4.5"/><path d="M14.5 6.5h3l1 2-1.5 2"/><path d="M16 9l2.5 8.5"/><path d="M16.5 11.5h4"/><path d="M4.5 12.5h5.5l2 2.5"/></symbol>
+    <symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12"/><path d="M9 7V5h6v2"/><path d="M8 7l1 12h6l1-12"/><path d="M10.5 10v6M13.5 10v6"/></symbol>
+    <symbol id="ico-hours" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 6.5V12H17"/></symbol>
+    <symbol id="ico-ble" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5 17 16.5 12 20V4l5 3.5L6.5 16.5"/></symbol>
+    <symbol id="ico-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-3 3-2.5-2.5 2.5-3Z"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 17v-5"/><path d="M12 17V6"/><path d="M17 17v-8"/></symbol>
+    <symbol id="ico-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h11l-2 3 2 3H5"/></symbol>
+    <symbol id="ico-camera-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h1.5L8 5.5h5L14.5 7H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="10" cy="12.5" r="3"/><path d="M19 3.5v3M17.5 5h3"/></symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.3 3.3"/></symbol>
+    <symbol id="ico-checklist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 5.5 1.4 1.4 2.4-2.4"/><path d="m3.5 11.5 1.4 1.4 2.4-2.4"/><path d="m3.5 17.5 1.4 1.4 2.4-2.4"/></symbol>
+    <symbol id="ico-cat-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-cat-engine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h8v4H7z"/><path d="M9 8V5h4v3"/><path d="M5 12h12.5a1.5 1.5 0 0 1 1.5 1.5V17H9v3H6v-3H5Z"/><path d="M8 10h6"/></symbol>
+    <symbol id="ico-cat-suspension" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M9 21h6"/><path d="M12 3v3M12 18v3"/><path d="M8 6h8M8 9h8M8 12h8M8 15h8M8 18h8"/><path d="M12 6v12"/></symbol>
+    <symbol id="ico-cat-transmission" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="4.5"/><circle cx="9" cy="12" r="1.6"/><path d="M9 7.5V5M9 16.5V19M4.5 12H3M13.5 12H15M6 9l-1.2-1.2M12 15l1.2 1.2M6 15l-1.2 1.2M12 9l1.2-1.2"/><path d="M17 9c1.8 0 3 1.2 3 3s-1.2 3-3 3"/></symbol>
+    <symbol id="ico-cat-brakes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="7.5" r=".7" fill="currentColor" stroke="none"/><circle cx="12" cy="16.5" r=".7" fill="currentColor" stroke="none"/><circle cx="7.5" cy="12" r=".7" fill="currentColor" stroke="none"/><circle cx="16.5" cy="12" r=".7" fill="currentColor" stroke="none"/><path d="M17 8.5a5 5 0 0 1 0 7"/></symbol>
+    <symbol id="ico-cat-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 9-12h-6l1-8Z"/></symbol>
+    <symbol id="ico-cat-other" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a3.5 3.5 0 0 0-4.7 4.7L4 17l3 3 5.8-5.8a3.5 3.5 0 0 0 4.7-4.7l-2.2 2.2-2.3-.4-.4-2.3Z"/><path d="m15 15 5 5"/><path d="m18 12 4-4-2-2-4 4"/></symbol>
+    <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="ico-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-14 4-14 10 0 3 2 5 5 5 6 0 9-7 9-15Z"/><path d="M4 20c3-4 6-6 11-8"/></symbol>
+    <symbol id="ico-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6 4 18M12 7l-2-2M12 7l2-2M12 17l-2 2M12 17l2 2M5.5 9.5 3 9M5.5 14.5 3 15M18.5 9.5 21 9M18.5 14.5 21 15"/></symbol>
+    <symbol id="ico-tire" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/></symbol>
+    <symbol id="ico-fuel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h7v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M9 8V6h3v2"/><path d="M14 11h2.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 1-3 0v-2.5"/><path d="M8.5 12h4"/></symbol>
+    <symbol id="ico-fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M9 21h6"/><path d="M12 3v3M12 18v3"/><path d="M8 6h8M8 9h8M8 12h8M8 15h8M8 18h8"/><path d="M12 6v12"/></symbol>
+    <symbol id="ico-sprocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 7V4M12 17v3M7 12H4M17 12h3M8.5 8.5 6.4 6.4M15.5 15.5l2.1 2.1M15.5 8.5l2.1-2.1M8.5 15.5l-2.1 2.1"/></symbol>
+    <symbol id="ico-carb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="10" height="9" rx="2"/><path d="M10 9V4h4v5"/><path d="M12 13v3"/><path d="M9 18v2M15 18v2"/></symbol>
+    <symbol id="ico-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16v11H4z"/><path d="M9 8V5h6v3"/><path d="M4 12h16"/><path d="M10 15h4"/></symbol>
+    <symbol id="ico-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="ico-distance" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4-8 11-9 16-4"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="13" r="2"/></symbol>
+    <symbol id="ico-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M9.5 3h5"/></symbol>
+    <symbol id="ico-speed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 14 3.2-3.2"/><circle cx="12" cy="14" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="ico-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="ico-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6z"/></symbol>
+    <symbol id="ico-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="M4 10h16M9 6v4"/></symbol>
+    <symbol id="ico-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></symbol>
+    <symbol id="ico-offline-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/><path d="m12 8 0 4M10.3 11 12 12.7 13.7 11"/></symbol>
+    <symbol id="ico-locate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="ico-nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></symbol>
+    <symbol id="ico-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.6-1.3-.4-.4-.6-.8-.6-1.3 0-1.1.9-2 2-2H16a5 5 0 0 0 5-5c0-3.9-4-6.4-9-6.4Z"/><circle cx="7.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-map-style" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="ico-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7"/><path d="M4 7c0 2 3.6 3 8 3s8-1 8-3-3.6-3-8-3-8 1-8 3Z"/><path d="M4 12c0 2 3.6 3 8 3s8-1 8-3"/></symbol>
+    <symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="ico-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 15h4M12 13v4"/></symbol>
+    <symbol id="ico-json" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></symbol>
+    <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="ico-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="ico-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 12.5l10 5 10-5"/><path d="M2 17l10 5 10-5"/></symbol>
+    <symbol id="ico-style-garmin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="ico-style-nightradar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 19 6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-style-tactical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 6-7 9-4-3-7-5-7-9V6l7-3Z"/><path d="M15 9l-2.2 4.8L9 16l2.2-4.8L15 9Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="ico-style-classic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="ico-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+  </svg>
+
   <div class="app">
     <main class="content">
       <section id="screen-garage" class="screen active">
         <div class="app-hero">
           <div class="app-hero-bg"></div>
             <button class="app-hero-gear" data-target="backup" type="button" aria-label="Настройки" title="Настройки">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.8-3.1-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3.6l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.8 3.1L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.8 3.1 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3.6l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.8-3.1L18.9 13c.1-.3.1-.7.1-1Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-nav-settings"/></svg>
             </button>
           <div class="app-hero-inner">
             <div class="app-hero-brand">
-              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18 9 6l4 7 2.5-4L22 18H2Z"/><path d="m7.6 10.5 1.4-4.5 2.1 3.7"/></svg>
+              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-logo-mountain"/></svg>
               <span class="app-hero-wordmark"><span class="wm-light">ENDURO</span><span class="wm-accent">LOG</span></span>
               <span class="app-hero-tagline">ТВОЙ ЭНДУРО-ПОМОЩНИК</span>
             </div>
@@ -33,7 +99,7 @@
         </div>
         <div class="screen-body">
           <div id="serviceBanner" class="service-banner hidden" role="alert">
-            <div class="service-banner-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+            <div class="service-banner-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-warning"/></svg></div>
             <div class="service-banner-text"><strong id="serviceBannerTitle">Пора провести ТО!</strong><span id="serviceBannerBody"></span></div>
             <button class="service-banner-btn" id="btnBannerToMaint" type="button">Записать ТО ›</button>
           </div>
@@ -41,9 +107,7 @@
             <div class="garage-photo-wrap">
               <img id="motoPhoto" class="moto-photo" alt="" />
               <div id="motoPhotoPlaceholder" class="moto-photo placeholder">
-                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="placeholder-ico" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <path d="M2.5 9.5A1.5 1.5 0 0 1 4 8h2l1.2-2h7.6L16 8h2a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5Z"/><circle cx="12" cy="13.5" r="3.3"/><path d="M20 3.5v3M18.5 5h3"/>
-                </svg>
+                <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="placeholder-ico" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#ico-camera-plus"/></svg>
                 <span class="moto-photo-empty-text">ФОТО МОТОЦИКЛА</span>
               </div>
               <div class="garage-photo-top">
@@ -57,44 +121,44 @@
               <div class="garage-moto-name" id="motoName">ДОБАВЬТЕ МОТОЦИКЛ</div>
               <div class="garage-moto-inline-actions" id="motoActions">
                 <button class="pill-edit" id="btnEditMoto" type="button">
-                  <svg class="pill-edit-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+                  <svg class="pill-edit-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-edit"/></svg>
                   <span>Редактировать</span>
                 </button>
                 <button class="icon-btn danger-ghost" id="btnDeleteMoto" type="button" aria-label="Удалить мотоцикл" title="Удалить">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-trash"/></svg>
                 </button>
               </div>
             </div>
             <div class="garage-moto-meta-row">
-              <svg class="bike-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 15.5a2 2 0 1 0 0 .01Z"/><path d="M18.5 15.5a2 2 0 1 0 0 .01Z"/><path d="M7.4 15.5h1.2l1.7-4.2h3.8l1.8 2.4h1.8"/><path d="m10.8 11.3 1.2-2.5h1.8l.7 1.2"/><path d="M8.8 8.7h2.1"/><path d="M6 15.5h-.8M20 15.5h-.6"/></svg>
+              <svg class="bike-mini" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-moto"/></svg>
               <span id="motoMeta">ДОБАВЬТЕ ПЕРВЫЙ МОТОЦИКЛ, ЧТОБЫ ВЕСТИ УЧЁТ ТО И НАСТРОЕК.</span>
             </div>
           </div>
 
           <div class="panel stat-card garage-stat-card hours-card" id="hoursCard">
-            <svg class="hours-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12H17"/></svg>
+            <svg class="hours-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-hours"/></svg>
             <div class="hours-text">
               <div class="stat-label">МОТОЧАСЫ</div>
               <button class="hours-value-btn" id="statHoursBtn" type="button" title="Ручной ввод моточасов"><span id="statHours">0.0</span><small>ч</small></button>
               <div class="stat-actions hours-actions">
                 <button class="chip" data-add-hours="0.5" type="button">+0.5</button>
                 <button class="icon-btn hours-pencil" id="btnEditHours" type="button" aria-label="Ручной ввод моточасов" title="Ручной ввод">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-edit"/></svg>
                 </button>
               </div>
             </div>
             <div class="hours-divider"></div>
             <div class="hours-right">
               <button class="ble-badge ble-pill" id="btnBleStatus" type="button" title="Статус BLE-датчика">
-                <svg class="ico ble-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>
+                <svg class="ico ble-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-ble"/></svg>
                 <span id="bleBadgeText">BLE: НЕ ПРИВЯЗАН</span>
               </button>
             </div>
           </div>
 
-          <div class="panel upcoming-panel" id="upcomingPanel">
+          <div class="panel upcoming-panel" id="garageUpcomingPanel">
             <span class="upcoming-wrench" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-3 3-2.5-2.5 2.5-3Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-wrench"/></svg>
             </span>
             <div class="upcoming-info">
               <div class="upcoming-title">Ближайшее ТО</div>
@@ -105,13 +169,13 @@
 
           <div class="panel next-service-card" id="nextServiceCard">
             <div class="next-service-head">
-              <span class="next-service-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 17V10"/><path d="M12 17V5"/><path d="M17 17v-5"/></svg></span>
+              <span class="next-service-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-chart"/></svg></span>
               <div class="next-service-title">До следующего ТО</div>
               <strong id="nextServicePercent">0%</strong>
             </div>
             <div class="next-service-bar"><span id="nextServiceBar"></span></div>
             <div class="next-service-foot">
-              <svg class="flag-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 5h11l-2 3 2 3H5"/></svg>
+              <svg class="flag-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-flag"/></svg>
               <span id="nextServiceRemain">Нет плановых интервалов</span>
             </div>
           </div>
@@ -128,11 +192,11 @@
         <div class="app-hero">
           <div class="app-hero-bg"></div>
             <button class="app-hero-gear" data-target="backup" type="button" aria-label="Настройки" title="Настройки">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.8-3.1-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3.6l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.8 3.1L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.8 3.1 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3.6l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.8-3.1L18.9 13c.1-.3.1-.7.1-1Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-nav-settings"/></svg>
             </button>
           <div class="app-hero-inner">
             <div class="app-hero-brand">
-              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18 9 6l4 7 2.5-4L22 18H2Z"/><path d="m7.6 10.5 1.4-4.5 2.1 3.7"/></svg>
+              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-logo-mountain"/></svg>
               <span class="app-hero-wordmark"><span class="wm-light">ENDURO</span><span class="wm-accent">LOG</span></span>
               <span class="app-hero-tagline">ТВОЙ ЭНДУРО-ПОМОЩНИК</span>
             </div>
@@ -151,9 +215,9 @@
               <div class="to-toolbar-title">ОБСЛУЖИВАНИЕ</div>
               <div class="to-toolbar-actions">
                 <button class="to-btn-icon" id="btnMaintSearchToggle" type="button" aria-label="Поиск" title="Поиск">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="m16.2 16.2 3.3 3.3"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-search"/></svg>
                 </button>
-                <button class="to-btn" id="btnIntervals" type="button" title="Базовые регламенты ТО">⚙ Регламенты</button>
+                <button class="to-btn" id="btnIntervals" type="button" title="Базовые регламенты ТО"><svg class="ico ico-sm" aria-hidden="true"><use href="#ico-checklist"/></svg> Регламенты</button>
                 <button class="to-btn to-btn-primary" id="btnAddMaint" type="button">+ Запись</button>
               </div>
             </div>
@@ -171,21 +235,21 @@
                 <option value="Прочее">Прочее</option>
               </select>
               <div class="maint-chips" id="maintCategoryChips">
-                <button class="filter-chip active" data-cat="Все" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg></span><span>Все</span></button>
-                <button class="filter-chip" data-cat="Двигатель" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M8 4h8v6H8z"/><path d="M6 10h12v7H6z"/><path d="M10 17v3M14 17v3M9 13h6"/></svg></span><span>Двигатель</span></button>
-                <button class="filter-chip" data-cat="Подвеска" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M7 4h10M7 20h10M9 4l6 4-6 4 6 4-6 4"/></svg></span><span>Подвеска</span></button>
-                <button class="filter-chip" data-cat="Трансмиссия" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4M7 9l10 6M7 15l10-6"/></svg></span><span>Трансмиссия</span></button>
-                <button class="filter-chip" data-cat="Тормоза" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg></span><span>Тормоза</span></button>
-                <button class="filter-chip" data-cat="Электрика" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M13 2 5 13h6l-1 9 9-12h-6l1-8Z"/></svg></span><span>Электрика</span></button>
-                <button class="filter-chip" data-cat="Прочее" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-3 3-2.5-2.5 2.5-3Z"/></svg></span><span>Прочее</span></button>
+                <button class="filter-chip active" data-cat="Все" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#ico-cat-all"/></svg></span><span>Все</span></button>
+                <button class="filter-chip" data-cat="Двигатель" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><use href="#ico-cat-engine"/></svg></span><span>Двигатель</span></button>
+                <button class="filter-chip" data-cat="Подвеска" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><use href="#ico-cat-suspension"/></svg></span><span>Подвеска</span></button>
+                <button class="filter-chip" data-cat="Трансмиссия" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#ico-cat-transmission"/></svg></span><span>Трансмиссия</span></button>
+                <button class="filter-chip" data-cat="Тормоза" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><use href="#ico-cat-brakes"/></svg></span><span>Тормоза</span></button>
+                <button class="filter-chip" data-cat="Электрика" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><use href="#ico-cat-electric"/></svg></span><span>Электрика</span></button>
+                <button class="filter-chip" data-cat="Прочее" type="button"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-wrench"/></svg></span><span>Прочее</span></button>
               </div>
             </div>
           </div>
-          <div class="panel upcoming-panel" id="upcomingPanel" style="display:none">
+          <div class="panel upcoming-work" id="upcomingPanel" style="display:none">
             <div class="panel-head">
               <div>
                 <div class="panel-kicker">РЕГЛАМЕНТ</div>
-                <div class="panel-title">ПРЕДСТОЯЩИЕ РАБОТЫ</div>
+                <div class="panel-title">ПРЕДСТОЯЩИЕ РАБОТЫ (РЕГЛАМЕНТ)</div>
               </div>
             </div>
             <div id="upcomingWork" class="upcoming-list"></div>
@@ -194,7 +258,7 @@
 
           <div class="maint-stats-card" id="maintStatsCard">
             <div class="maint-stats-col">
-              <div class="maint-stats-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 16V9"/><path d="M12 16V5"/><path d="M17 16v-7"/></svg></div>
+              <div class="maint-stats-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-chart"/></svg></div>
               <div>
                 <div class="maint-stats-main">Всего записей: <strong id="maintStatsCount">0</strong></div>
                 <div class="maint-stats-sub">Последнее ТО: <span id="maintStatsLast">—</span></div>
@@ -202,7 +266,7 @@
             </div>
             <div class="maint-stats-divider"></div>
             <div class="maint-stats-col">
-              <div class="maint-stats-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a8 8 0 1 1 14 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none"/></svg></div>
+              <div class="maint-stats-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-speed"/></svg></div>
               <div>
                 <div class="maint-stats-main"><strong id="maintStatsHours">0,0</strong> м/ч</div>
                 <div class="maint-stats-sub">на момент ТО</div>
@@ -217,11 +281,11 @@
         <div class="app-hero">
           <div class="app-hero-bg"></div>
             <button class="app-hero-gear" data-target="backup" type="button" aria-label="Настройки" title="Настройки">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.8-3.1-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3.6l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.8 3.1L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.8 3.1 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3.6l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.8-3.1L18.9 13c.1-.3.1-.7.1-1Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-nav-settings"/></svg>
             </button>
           <div class="app-hero-inner">
             <div class="app-hero-brand">
-              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18 9 6l4 7 2.5-4L22 18H2Z"/><path d="m7.6 10.5 1.4-4.5 2.1 3.7"/></svg>
+              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-logo-mountain"/></svg>
               <span class="app-hero-wordmark"><span class="wm-light">ENDURO</span><span class="wm-accent">LOG</span></span>
               <span class="app-hero-tagline">ТВОЙ ЭНДУРО-ПОМОЩНИК</span>
             </div>
@@ -248,15 +312,15 @@
               <div class="field-label setup-season-label">СЕЗОН / УСЛОВИЯ</div>
               <div class="season-tabs season-tabs-segmented" id="seasonTabs">
                 <button class="season-tab active" data-season="summer">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><use href="#ico-sun"/></svg>
                   <span>Лето</span>
                 </button>
                 <button class="season-tab" data-season="spring">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-14 4-14 10 0 3 2 5 5 5 6 0 9-7 9-15Z"/><path d="M4 20c3-4 6-6 11-8"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-leaf"/></svg>
                   <span>Весна / Осень</span>
                 </button>
                 <button class="season-tab" data-season="winter">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 6l16 12M20 6 4 18M12 7l-2-2M12 7l2-2M12 17l-2 2M12 17l2 2M5.5 9.5 3 9M5.5 14.5 3 15M18.5 9.5 21 9M18.5 14.5 21 15"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-snow"/></svg>
                   <span>Зима</span>
                 </button>
               </div>
@@ -264,19 +328,19 @@
 
             <div class="setup-block setup-block-compact">
               <div class="block-head block-head-compact">
-                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 9V3M12 15v6M9 12H3M15 12h6M6.4 6.4l2.1 2.1M15.5 15.5l2.1 2.1M17.6 6.4l-2.1 2.1M8.5 15.5l-2.1 2.1"/></svg></span><span>ШИНЫ (ДАВЛЕНИЕ, БАР)</span></div>
+                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-tire"/></svg></span><span>ШИНЫ (ДАВЛЕНИЕ, БАР)</span></div>
               </div>
               <div class="form-grid form-grid-2 setup-grid-tight">
                 <label class="field field-compact"><span class="field-label">ПЕРЕД</span><input id="s_front_pressure" class="input" type="number" step="0.01" inputmode="decimal" placeholder="1.0"></label>
                 <label class="field field-compact"><span class="field-label">ЗАД</span><input id="s_rear_pressure" class="input" type="number" step="0.01" inputmode="decimal" placeholder="0.9"></label>
               </div>
               <div class="note-wrap" id="tiresNoteWrap"><textarea id="s_tires_note" class="input textarea" rows="2" placeholder="Заметка по шинам: грунт, давление под камни/грязь..."></textarea></div>
-              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="tiresNoteWrap" id="toggleTiresNote"><span class="note-dot" id="dotTires"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="note-label">+ Заметка</span></button>
+              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="tiresNoteWrap" id="toggleTiresNote"><span class="note-dot" id="dotTires"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-note"/></svg><span class="note-label">ЗАМЕТКА</span></button>
             </div>
 
             <div class="setup-block setup-block-compact" id="oilMixBlock">
               <div class="block-head block-head-compact">
-                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3.5L6.5 12A4 4 0 0 0 6 14v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5a4 4 0 0 0-.5-2L14 6.5V3"/><path d="M7.5 14h9"/></svg></span><span>ТОПЛИВНАЯ СМЕСЬ (2Т)</span></div>
+                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-fuel"/></svg></span><span>ТОПЛИВНАЯ СМЕСЬ (2Т)</span></div>
               </div>
               <div class="oil-ratio-row">
                 <div class="field-wrap" style="flex:1"><span class="field-label">ПРОПОРЦИЯ МАСЛА</span><input id="s_oil_ratio" class="input" type="text" placeholder="1:40" inputmode="text"></div>
@@ -291,7 +355,7 @@
 
             <div class="setup-block setup-block-compact">
               <div class="block-head block-head-compact">
-                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v4M16 3v4M8 17v4M16 17v4"/><path d="M6 7h12l-2 3 2 3-2 3 2 1H6l2-1-2-3 2-3-2-3Z"/></svg></span><span>ПОДВЕСКА (КЛИКИ)</span></div>
+                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-fork"/></svg></span><span>ПОДВЕСКА (КЛИКИ)</span></div>
               </div>
               <div class="susp-grid">
                 <div class="susp-head"></div>
@@ -307,24 +371,24 @@
                 <div class="susp-cell"><input id="s_shock_rebound" class="input input-compact" type="number" step="1" inputmode="numeric" placeholder="—"></div>
               </div>
               <div class="note-wrap" id="forkNoteWrap"><textarea id="s_fork_note" class="input textarea" rows="2" placeholder="Заметка по подвеске: вилка, амортизатор, ощущения и настройки..."></textarea></div>
-              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="forkNoteWrap" id="toggleForkNote"><span class="note-dot" id="dotFork"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="note-label">✎ ЗАМЕТКА</span></button>
+              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="forkNoteWrap" id="toggleForkNote"><span class="note-dot" id="dotFork"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-note"/></svg><span class="note-label">ЗАМЕТКА</span></button>
             </div>
 
             <div class="setup-block setup-block-compact">
               <div class="block-head block-head-compact">
-                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>ТРАНСМИССИЯ (ЗВЁЗДЫ)</span></div>
+                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sprocket"/></svg></span><span>ТРАНСМИССИЯ (ЗВЁЗДЫ)</span></div>
               </div>
               <div class="form-grid form-grid-2 setup-grid-tight">
                 <label class="field field-compact"><span class="field-label">ПЕРЕД (ЗУБ.)</span><input id="s_front_sprocket" class="input" type="number" step="1" inputmode="numeric" placeholder="13"></label>
                 <label class="field field-compact"><span class="field-label">ЗАД (ЗУБ.)</span><input id="s_rear_sprocket" class="input" type="number" step="1" inputmode="numeric" placeholder="50"></label>
               </div>
               <div class="note-wrap" id="transNoteWrap"><textarea id="s_transmission_note" class="input textarea" rows="2" placeholder="Заметка по передаче: цепь, звёзды, тяга..."></textarea></div>
-              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="transNoteWrap" id="toggleTransNote"><span class="note-dot" id="dotTrans"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="note-label">+ Заметка</span></button>
+              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="transNoteWrap" id="toggleTransNote"><span class="note-dot" id="dotTrans"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-note"/></svg><span class="note-label">ЗАМЕТКА</span></button>
             </div>
 
             <div class="setup-block setup-block-compact setup-block-last">
               <div class="block-head block-head-compact">
-                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 6V3M15 6V3M9 18v3M15 18v3M6 9H3M6 15H3M18 9h3M18 15h3"/></svg></span><span>КАРБЮРАТОР <span class="block-title-sub" id="carbSeasonLabel">(ЛЕТО)</span></span></div>
+                <div class="block-title block-title-with-icon"><span class="tactic-icon-pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><use href="#ico-carb"/></svg></span><span>КАРБЮРАТОР <span class="block-title-sub" id="carbSeasonLabel">(ЛЕТО)</span></span></div>
               </div>
               <div class="form-grid form-grid-2 setup-grid-tight">
                 <label class="field field-compact"><span class="field-label">ГЛАВНЫЙ ЖИКЛЁР</span><input id="j_main" class="input" placeholder="168"></label>
@@ -333,7 +397,7 @@
                 <label class="field field-compact"><span class="field-label">ВИНТ КАЧЕСТВА</span><input id="j_screw" class="input" placeholder="1.5 об."></label>
               </div>
               <div class="note-wrap" id="seasonNoteWrap"><textarea id="j_note" class="input textarea" rows="2" placeholder="Заметка для выбранного сезона..."></textarea></div>
-              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="seasonNoteWrap" id="toggleSeasonNote"><span class="note-dot" id="dotSeason"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="note-label">+ Заметка</span></button>
+              <button class="note-toggle note-toggle-bottom note-toggle-compact" data-note-target="seasonNoteWrap" id="toggleSeasonNote"><span class="note-dot" id="dotSeason"></span><svg class="note-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#ico-note"/></svg><span class="note-label">ЗАМЕТКА</span></button>
               <div class="inline-hint setup-inline-hint">ЖИКЛЁРЫ И ЗАМЕТКА СОХРАНЯЮТСЯ ОТДЕЛЬНО ДЛЯ КАЖДОГО СЕЗОНА.</div>
             </div>
           </div>
@@ -345,7 +409,7 @@
                 <div class="panel-title">РАСХОДНИКИ</div>
               </div>
               <button class="btn btn-secondary" id="btnAddConsumable">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-plus"/></svg>
                 <span>РАСХОДНИК</span>
               </button>
             </div>
@@ -359,11 +423,11 @@
         <div class="app-hero">
           <div class="app-hero-bg"></div>
             <button class="app-hero-gear" data-target="backup" type="button" aria-label="Настройки" title="Настройки">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.8-3.1-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3.6l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.8 3.1L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.8 3.1 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3.6l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.8-3.1L18.9 13c.1-.3.1-.7.1-1Z"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-nav-settings"/></svg>
             </button>
           <div class="app-hero-inner">
             <div class="app-hero-brand">
-              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18 9 6l4 7 2.5-4L22 18H2Z"/><path d="m7.6 10.5 1.4-4.5 2.1 3.7"/></svg>
+              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-logo-mountain"/></svg>
               <span class="app-hero-wordmark"><span class="wm-light">ENDURO</span><span class="wm-accent">LOG</span></span>
               <span class="app-hero-tagline">ТВОЙ ЭНДУРО-ПОМОЩНИК</span>
             </div>
@@ -385,11 +449,11 @@
               </div>
               <div class="map-head-actions">
                 <button class="btn btn-ghost" id="btnLocateMe" type="button" aria-label="Моё местоположение" title="Моё местоположение">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-locate"/></svg>
                   <span>МОЁ МЕСТОПОЛОЖЕНИЕ</span>
                 </button>
                 <button class="btn btn-secondary" id="btnNavMode" type="button" aria-label="Открыть навигатор" title="Открыть навигатор">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-nav-arrow"/></svg>
                   <span>НАВИГАТОР</span>
                 </button>
               </div>
@@ -399,7 +463,7 @@
               <div id="shownTrackBadge" class="shown-track-badge" style="display:none"></div>
               <button id="btnRouteReset" class="route-reset-pill hidden" type="button" aria-label="Сбросить маршрут"><span>✕ Сбросить маршрут</span></button>
               <button id="btnNavRecenter" class="nav-recenter hidden" type="button" aria-label="Центрировать" title="Центрировать">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#ico-locate"/></svg>
               </button>
               <button id="btnNavOrient" class="nav-orient hidden" type="button" aria-label="Ориентация карты" title="Север вверх">
                 <svg id="navOrientIconNorth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -447,13 +511,13 @@
                   <div class="nav-hud-grip" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 7-7 7 7"/></svg>
                   </div>
-                  <button id="btnNavClose" class="nav-act-close" type="button" aria-label="Выйти из навигатора" title="Выйти"><span aria-hidden="true">✕</span></button>
                 </div>
                 <div class="nav-hud-controls">
                   <button id="navBtnStart" class="nav-act nav-act-start" type="button"><span class="nav-act-ico" aria-hidden="true"></span><span class="nav-act-label">СТАРТ ЗАПИСИ</span></button>
                   <button id="navBtnPause" class="nav-act nav-act-pause" type="button" style="display:none"><span class="nav-act-ico" aria-hidden="true"></span><span class="nav-act-label">ПАУЗА</span></button>
                   <button id="navBtnResume" class="nav-act nav-act-resume" type="button" style="display:none"><span class="nav-act-ico" aria-hidden="true"></span><span class="nav-act-label">ПРОДОЛЖИТЬ</span></button>
                   <button id="navBtnStop" class="nav-act nav-act-stop" type="button" style="display:none"><span class="nav-act-ico" aria-hidden="true"></span><span class="nav-act-label">СТОП</span></button>
+                  <button id="btnNavClose" class="nav-act-close" type="button" aria-label="Выйти из навигатора" title="Выйти"><span aria-hidden="true">✕</span></button>
                 </div>
               </div>
             </div>
@@ -463,33 +527,24 @@
           <div class="panel track-control-panel" id="trackControlPanel">
             <div class="track-telemetry" aria-label="Телеметрия записи">
               <div class="track-telemetry-item">
-                <span class="track-telemetry-ico">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 16c4-8 10-9 16-4"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="12" r="2"/></svg>
-                </span>
-                <span class="track-telemetry-label">ДИСТАНЦИЯ</span>
-                <strong id="rideDistance">0.0</strong><small>КМ</small>
+                <span class="track-telemetry-head"><span class="track-telemetry-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg></span><span class="track-telemetry-label">ДИСТАНЦИЯ</span></span>
+                <span class="track-telemetry-value"><strong id="rideDistance">0.0</strong><small>КМ</small></span>
               </div>
               <div class="track-telemetry-item">
-                <span class="track-telemetry-ico">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/></svg>
-                </span>
-                <span class="track-telemetry-label">ВРЕМЯ</span>
-                <strong id="rideTime" data-track-timer="1">00:00:00</strong><small></small>
+                <span class="track-telemetry-head"><span class="track-telemetry-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-clock"/></svg></span><span class="track-telemetry-label">ВРЕМЯ</span></span>
+                <span class="track-telemetry-value"><strong id="rideTime" data-track-timer="1">00:00:00</strong><small></small></span>
               </div>
               <div class="track-telemetry-item">
-                <span class="track-telemetry-ico">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 14 4 6h16l-8 8Z"/><circle cx="12" cy="17" r="2"/></svg>
-                </span>
-                <span class="track-telemetry-label">СКОРОСТЬ</span>
-                <strong id="rideSpeed">0</strong><small>КМ/Ч</small>
+                <span class="track-telemetry-head"><span class="track-telemetry-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-speed"/></svg></span><span class="track-telemetry-label">СКОРОСТЬ</span></span>
+                <span class="track-telemetry-value"><strong id="rideSpeed">0</strong><small>КМ/Ч</small></span>
               </div>
             </div>
             <div class="ride-actions track-record-actions">
-              <button class="btn btn-primary ride-start" id="btnTrackStart"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m8 5 11 7-11 7z"/></svg><span>СТАРТ ЗАПИСИ</span></button>
+              <button class="btn btn-primary ride-start" id="btnTrackStart"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-play"/></svg><span>СТАРТ ЗАПИСИ</span></button>
               <div class="track-active-actions">
-                <button class="btn btn-secondary" id="btnTrackPause" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 5v14M16 5v14"/></svg><span>ПАУЗА</span></button>
-                <button class="btn btn-primary" id="btnTrackResume" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m8 5 11 7-11 7z"/></svg><span>ПРОДОЛЖИТЬ</span></button>
-                <button class="btn btn-finish" id="btnTrackStop" style="display:none" title="Завершить запись и открыть диалог сохранения"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6h12v12H6z"/></svg><span>ЗАВЕРШИТЬ</span></button>
+                <button class="btn btn-secondary" id="btnTrackPause" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-pause"/></svg><span>ПАУЗА</span></button>
+                <button class="btn btn-primary" id="btnTrackResume" style="display:none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-play"/></svg><span>ПРОДОЛЖИТЬ</span></button>
+                <button class="btn btn-finish" id="btnTrackStop" style="display:none" title="Завершить запись и открыть диалог сохранения"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-stop"/></svg><span>ЗАВЕРШИТЬ</span></button>
               </div>
             </div>
             <div id="trackStatus" class="track-status track-status-idle">
@@ -500,15 +555,15 @@
 
           <div class="track-subtabs" id="trackSubTabs" role="tablist" aria-label="Разделы треков">
             <button class="track-subtab active" id="trackTabArchive" data-track-tab="archive" role="tab" aria-selected="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16v12H4zM4 10h16M9 6v4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-archive"/></svg>
               <span>АРХИВ ТРЕКОВ</span>
             </button>
             <button class="track-subtab" id="trackTabWaypoints" data-track-tab="waypoints" role="tab" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-pin"/></svg>
               <span>МЕТКИ</span>
             </button>
             <button class="track-subtab" id="trackTabTools" data-track-tab="tools" role="tab" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-offline-map"/></svg>
               <span>GPX И ОФЛАЙН-КАРТЫ</span>
             </button>
           </div>
@@ -546,11 +601,11 @@
             <p class="muted">Загрузите GPX-файл или управляйте офлайн-картами. Кнопки вынесены сюда, чтобы не загромождать карту и архив.</p>
             <div class="track-tools-actions">
               <button class="btn btn-secondary btn-block" id="btnImportGpx" type="button">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-download"/></svg>
                 <span>ЗАГРУЗИТЬ GPX</span>
               </button>
               <button class="btn btn-secondary btn-block" id="btnOfflineMaps" type="button">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-offline-map"/></svg>
                 <span>ОФЛАЙН-КАРТЫ</span>
               </button>
             </div>
@@ -564,7 +619,7 @@
           <div class="app-hero-bg"></div>
           <div class="app-hero-inner">
             <div class="app-hero-brand">
-              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18 9 6l4 7 2.5-4L22 18H2Z"/><path d="m7.6 10.5 1.4-4.5 2.1 3.7"/></svg>
+              <svg class="app-hero-peak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ico-logo-mountain"/></svg>
               <span class="app-hero-wordmark"><span class="wm-light">ENDURO</span><span class="wm-accent">LOG</span></span>
               <span class="app-hero-tagline">ТВОЙ ЭНДУРО-ПОМОЩНИК</span>
             </div>
@@ -581,7 +636,7 @@
           <div class="panel settings-group">
             <div class="settings-group-head">
               <div class="settings-group-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="13.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r=".7" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r=".7" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r=".7" fill="currentColor" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18h1.2a2.3 2.3 0 0 0 0-4.6H12a2 2 0 1 1 0-4h1.2A3.3 3.3 0 0 0 16.5 9 6 6 0 0 0 12 3Z"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-palette"/></svg>
               </div>
               <div class="settings-group-head-text">
                 <div class="panel-kicker">ОФОРМЛЕНИЕ</div>
@@ -629,7 +684,7 @@
           <div class="panel settings-group">
             <div class="settings-group-head">
               <div class="settings-group-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-map-style"/></svg>
               </div>
               <div class="settings-group-head-text">
                 <div class="panel-kicker">ОФОРМЛЕНИЕ</div>
@@ -688,7 +743,7 @@
           <div class="panel settings-group">
             <div class="settings-group-head">
               <div class="settings-group-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M9 3h6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-clock"/></svg>
               </div>
               <div class="settings-group-head-text">
                 <div class="panel-kicker">УЧЁТ МОТОЧАСОВ И ПРОБЕГА</div>
@@ -710,7 +765,7 @@
           <div class="panel settings-group">
             <div class="settings-group-head">
               <div class="settings-group-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7v10c0 2 3.6 3 8 3s8-1 8-3V7"/><path d="M4 7c0 2 3.6 3 8 3s8-1 8-3-3.6-3-8-3-8 1-8 3Z"/><path d="M4 12c0 2 3.6 3 8 3s8-1 8-3"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-database"/></svg>
               </div>
               <div class="settings-group-head-text">
                 <div class="panel-kicker">РЕЗЕРВНОЕ КОПИРОВАНИЕ</div>
@@ -724,15 +779,15 @@
             <p class="muted settings-muted">ZIP включает базу SQLite и папку <code>photos/</code>. JSON (v1.2) выгружает данные базы.</p>
             <div class="actions-col settings-actions">
               <button class="btn btn-primary btn-block" id="btnExportZip">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 14h4M12 12v4"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-export"/></svg>
                 <span>СОЗДАТЬ ZIP-БЭКАП</span>
               </button>
               <button class="btn btn-secondary btn-block" id="btnExportJson">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 3h7l5 5v13H7zM9 13h6M9 17h6"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-json"/></svg>
                 <span>ЭКСПОРТ В JSON (v1.2)</span>
               </button>
               <label class="btn btn-ghost btn-block file-btn settings-restore-btn">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-download"/></svg>
                 <span>ВОССТАНОВИТЬ ИЗ ZIP / JSON</span>
                 <input type="file" id="importFile" accept=".zip,.json,application/json,application/zip" hidden>
               </label>
@@ -743,7 +798,7 @@
           <div class="panel settings-group">
             <div class="settings-group-head">
               <div class="settings-group-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#ico-info"/></svg>
               </div>
               <div class="settings-group-head-text">
                 <div class="panel-kicker">О ПРИЛОЖЕНИИ И БЕТА-ЛОГ</div>
@@ -759,12 +814,12 @@
             </div>
             <p class="muted settings-muted">Локальное хранение данных. Без облака. Без регистрации.</p>
             <div class="meta-grid about-meta-grid">
-              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.2-beta</strong></div>
+              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.10-beta</strong></div>
               <div class="meta-box"><span>ФОРМАТ ДАННЫХ</span><strong>JSON v1.2</strong></div>
             </div>
             <div class="actions-col settings-actions" style="margin-top:12px;">
               <button class="btn btn-secondary btn-block" id="btnExportBetaLog" type="button">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></svg>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-download"/></svg>
                 <span>СОХРАНИТЬ БЕТА-ЛОГ В DOWNLOAD</span>
               </button>
             </div>
@@ -777,23 +832,23 @@
 
     <nav class="bottom-nav">
       <button class="nav-btn active" data-screen="garage">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 10.5 12 4l8 6.5V20h-5v-5H9v5H4z"/></svg>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-garage"/></svg>
         <span>Гараж</span>
       </button>
       <button class="nav-btn" data-screen="maintenance">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 7l3 3-7 7H7v-3zM3 20h18"/></svg>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-maint"/></svg>
         <span>ТО</span>
       </button>
       <button class="nav-btn" data-screen="setup">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 0 .01M8 17a2 2 0 1 0 0 .01"/></svg>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-setup"/></svg>
         <span>Сетап</span>
       </button>
       <button class="nav-btn" data-screen="tracks">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h3l2-5 3-3 2 2M11 13l-2-3 4-2 2 3"/></svg>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-tracks"/></svg>
         <span>Треки</span>
       </button>
       <button class="nav-btn" data-screen="backup">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2.1-1.6-1.5-2.6-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-3l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-1.5 2.6L5.1 11a7 7 0 0 0 0 2l-2.1 1.6 1.5 2.6 2.4-1c.5.4 1.1.8 1.7 1l.3 2.6h3l.3-2.6c.6-.2 1.2-.6 1.7-1l2.4 1 1.5-2.6L18.9 13c.1-.3.1-.7.1-1z"/></svg>
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-settings"/></svg>
         <span>Настройки</span>
       </button>
     </nav>
@@ -835,7 +890,7 @@
           <h3 id="modalTitle">ЗАГОЛОВОК</h3>
         </div>
         <button class="icon-btn" id="modalClose" aria-label="Закрыть">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-close"/></svg>
         </button>
       </div>
       <div id="modalBody" class="modal-body"></div>

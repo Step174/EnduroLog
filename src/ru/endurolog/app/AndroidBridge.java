@@ -138,12 +138,12 @@ public class AndroidBridge {
         try {
             JSONObject o = new JSONObject();
             o.put("name", "EnduroLog");
-            o.put("version", "1.2.2-beta");
+            o.put("version", "1.2.10-beta");
             o.put("formatVersion", "1.2");
             o.put("dbVersion", DBHelper.DB_VERSION);
             o.put("today", today());
             return o.toString();
-        } catch (Exception e) { return "{\"name\":\"EnduroLog\",\"version\":\"1.2.2-beta\"}"; }
+        } catch (Exception e) { return "{\"name\":\"EnduroLog\",\"version\":\"1.2.10-beta\"}"; }
     }
 
     @JavascriptInterface
@@ -238,6 +238,7 @@ public class AndroidBridge {
                 iv.put("interval_hours", Double.parseDouble(r[2]));
                 iv.put("last_service_hours", startHours);
                 iv.put("is_enabled", 1);
+                iv.put("notified_stage", "none");
                 db.insert("service_intervals", null, iv);
             }
         } catch (Exception ignored) {}
@@ -396,6 +397,7 @@ public class AndroidBridge {
             if (bestId > 0) {
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put("last_service_hours", hours);
+                v.put("notified_stage", "none");
                 db.update("service_intervals", v, "id=?", new String[]{String.valueOf(bestId)});
                 return;
             }
@@ -412,6 +414,7 @@ public class AndroidBridge {
             if (bestIdCat > 0) {
                 android.content.ContentValues v = new android.content.ContentValues();
                 v.put("last_service_hours", hours);
+                v.put("notified_stage", "none");
                 db.update("service_intervals", v, "id=?", new String[]{String.valueOf(bestIdCat)});
             }
         } catch (Exception ignored) {}
@@ -441,7 +444,7 @@ public class AndroidBridge {
     public String getServiceIntervals(int motorcycleId) {
         JSONArray arr = new JSONArray();
         try {
-            Cursor c = db().rawQuery("SELECT id, motorcycle_id, category, title, interval_hours, last_service_hours, is_enabled FROM service_intervals WHERE motorcycle_id=? ORDER BY id", new String[]{String.valueOf(motorcycleId)});
+            Cursor c = db().rawQuery("SELECT id, motorcycle_id, category, title, interval_hours, last_service_hours, is_enabled, notified_stage FROM service_intervals WHERE motorcycle_id=? ORDER BY id", new String[]{String.valueOf(motorcycleId)});
             while (c.moveToNext()) {
                 JSONObject o = new JSONObject();
                 o.put("id", c.getInt(0));
@@ -451,6 +454,8 @@ public class AndroidBridge {
                 o.put("interval_hours", c.isNull(4) ? JSONObject.NULL : c.getDouble(4));
                 o.put("last_service_hours", c.isNull(5) ? 0 : c.getDouble(5));
                 o.put("is_enabled", c.getInt(6) == 1);
+                String ns = c.isNull(7) ? null : c.getString(7);
+                o.put("notified_stage", (ns == null || ns.isEmpty()) ? "none" : ns);
                 arr.put(o);
             }
             c.close();
@@ -483,6 +488,17 @@ public class AndroidBridge {
     public String deleteServiceInterval(int id) {
         try { db().delete("service_intervals", "id=?", new String[]{String.valueOf(id)}); return "{\"ok\":true}"; }
         catch (Exception e) { return "{\"ok\":false}"; }
+    }
+
+    // Persist the reminder stage transition ('none' | 'soon' | 'overdue') so notifications never spam.
+    @JavascriptInterface
+    public String updateIntervalNotified(int id, String stage) {
+        try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("notified_stage", (stage == null || stage.isEmpty()) ? "none" : stage);
+            db().update("service_intervals", v, "id=?", new String[]{String.valueOf(id)});
+            return "{\"ok\":true}";
+        } catch (Exception e) { return "{\"ok\":false}"; }
     }
 
     @JavascriptInterface
@@ -684,7 +700,7 @@ public class AndroidBridge {
         try {
             JSONObject root = new JSONObject();
             root.put("format_version", "1.2");
-            root.put("app_version", "1.2.2-beta");
+            root.put("app_version", "1.2.10-beta");
             root.put("exported_at", nowIso());
             JSONObject data = new JSONObject();
             data.put("motorcycles", getMotorcyclesArray());
@@ -737,7 +753,7 @@ public class AndroidBridge {
 
             JSONObject meta = new JSONObject();
             meta.put("format_version", "1.2");
-            meta.put("app_version", "1.2.2-beta");
+            meta.put("app_version", "1.2.10-beta");
             meta.put("exported_at", nowIso());
             ZipEntry me = new ZipEntry("backup_meta.json");
             zos.putNextEntry(me);
@@ -1078,6 +1094,7 @@ public class AndroidBridge {
                         v.put("interval_hours", o.optDouble("interval_hours", 0));
                         v.put("last_service_hours", o.optDouble("last_service_hours", 0));
                         v.put("is_enabled", o.optBoolean("is_enabled", true) ? 1 : 0);
+                        v.put("notified_stage", o.optString("notified_stage", "none"));
                         db.insert("service_intervals", null, v);
                     }
                 }
@@ -1228,7 +1245,7 @@ public class AndroidBridge {
     }
     private JSONArray getServiceIntervalsArray() throws Exception {
         JSONArray arr = new JSONArray();
-        Cursor c = db().rawQuery("SELECT id, motorcycle_id, category, title, interval_hours, last_service_hours, is_enabled FROM service_intervals ORDER BY id", null);
+        Cursor c = db().rawQuery("SELECT id, motorcycle_id, category, title, interval_hours, last_service_hours, is_enabled, notified_stage FROM service_intervals ORDER BY id", null);
         while (c.moveToNext()) {
             JSONObject o = new JSONObject();
             o.put("id", c.getInt(0));
@@ -1238,6 +1255,8 @@ public class AndroidBridge {
             o.put("interval_hours", c.isNull(4) ? JSONObject.NULL : c.getDouble(4));
             o.put("last_service_hours", c.isNull(5) ? 0 : c.getDouble(5));
             o.put("is_enabled", c.getInt(6) == 1);
+            String ns = c.isNull(7) ? null : c.getString(7);
+            o.put("notified_stage", (ns == null || ns.isEmpty()) ? "none" : ns);
             arr.put(o);
         }
         c.close();
@@ -1992,7 +2011,7 @@ public class AndroidBridge {
             c = (HttpURLConnection) new URL(tileUrl).openConnection();
             c.setConnectTimeout(5000);
             c.setReadTimeout(5000);
-            c.setRequestProperty("User-Agent", "EnduroLog/1.2.2-beta (ru.endurolog.app; offline-cache)");
+            c.setRequestProperty("User-Agent", "EnduroLog/1.2.10-beta (ru.endurolog.app; offline-cache)");
             c.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
             c.setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8");
             if (host != null && (host.contains("yandex.net") || host.contains("yandex.ru"))) {

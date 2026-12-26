@@ -1,0 +1,16 @@
+import zipfile, re
+z = zipfile.ZipFile('releases/EnduroLog_v1.2.5-beta.apk')
+h = z.read('assets/index.html').decode('utf-8','ignore')
+a = z.read('assets/app.js').decode('utf-8','ignore')
+syms = set(re.findall(r'<symbol id="([^"]+)"', h))
+html_uses = re.findall(r'<use href="#([^"$]+)"', h)
+app_uses = re.findall(r'<use href="#([^"$]+)"', a)
+missing = [u for u in set(html_uses+app_uses) if u not in syms]
+print('index v1.2.5:', 'v1.2.5-beta' in h)
+print('sprite present:', 'enduro-icon-sprite' in h)
+print('symbols in APK:', len(syms))
+print('html uses:', len(html_uses), 'app uses:', len(app_uses))
+print('MISSING in APK:', missing)
+print('stroke-width 1.85 on symbols:', h.count('stroke-width="1.85"'))
+print('app iconForCategory uses:', 'ico-cat-other' in a)
+print('inline path icons remaining (heuristic <path d= outside sprite):', len(re.findall(r'<path d="', h)) - h.count('stroke-width="1.85"'))

@@ -1,0 +1,13 @@
+const fs = require('fs');
+const html = fs.readFileSync('C:/Endurolog/assets/index.html', 'utf8');
+const app = fs.readFileSync('C:/Endurolog/assets/app.js', 'utf8');
+const syms = new Set([...html.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
+const htmlUses = [...html.matchAll(/<use href="#([^"]+)"/g)].map(m => m[1]);
+const appUses = [...app.matchAll(/<use href="#([^"]+)"/g)].map(m => m[1]);
+const allUses = [...htmlUses, ...appUses];
+const missing = [...new Set(allUses.filter(u => !syms.has(u)))];
+const unused = [...syms].filter(x => !allUses.includes(x));
+console.log('symbols:', syms.size);
+console.log('html uses:', htmlUses.length, '| app uses:', appUses.length, '| total:', allUses.length, '| unique:', new Set(allUses).size);
+console.log('MISSING (use with no symbol):', missing);
+console.log('unused symbols:', unused);

@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
         ws.setLoadWithOverviewMode(true);
         ws.setUseWideViewPort(true);
         ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        try { ws.setUserAgentString("EnduroLog-Android/1.2.2-beta (ru.endurolog.app)"); } catch (Exception ignored) {}
+        try { ws.setUserAgentString("EnduroLog-Android/1.2.10-beta (ru.endurolog.app)"); } catch (Exception ignored) {}
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -646,7 +646,7 @@ public class MainActivity extends Activity {
                             java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                             conn.setConnectTimeout(8000);
                             conn.setReadTimeout(10000);
-                            conn.setRequestProperty("User-Agent", "EnduroLog-Android/1.2.2-beta (ru.endurolog.app)");
+                            conn.setRequestProperty("User-Agent", "EnduroLog-Android/1.2.10-beta (ru.endurolog.app)");
                             conn.setRequestProperty("Referer", "https://endurolog.ru");
                             conn.setRequestProperty("Accept", "image/png,image/*,*/*;q=0.8");
                             int code = conn.getResponseCode();
@@ -713,7 +713,7 @@ public class MainActivity extends Activity {
                             java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                             conn.setConnectTimeout(8000);
                             conn.setReadTimeout(12000);
-                            conn.setRequestProperty("User-Agent", "EnduroLog-Android/1.2.2-beta (ru.endurolog.app)");
+                            conn.setRequestProperty("User-Agent", "EnduroLog-Android/1.2.10-beta (ru.endurolog.app)");
                             conn.setRequestProperty("Accept", "*/*");
                             int code = conn.getResponseCode();
                             if (code != 200) { conn.disconnect(); return; }

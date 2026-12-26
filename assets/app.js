@@ -635,13 +635,13 @@
   }
   function iconForCategory(cat) {
     const tone = maintCategoryTone(cat);
-    const sw = 'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
-    if (tone === 'engine') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><path d="M8 4h8v6H8z"/><path d="M6 10h12v7H6z"/><path d="M10 17v3M14 17v3M9 13h6"/></svg>`;
-    if (tone === 'suspension') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><path d="M7 4h10M7 20h10M9 4l6 4-6 4 6 4-6 4"/></svg>`;
-    if (tone === 'drivetrain') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10 12h4M7 9l10 6M7 15l10-6"/></svg>`;
-    if (tone === 'brakes') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>`;
-    if (tone === 'electrics') return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><path d="M13 2 5 13h6l-1 9 9-12h-6l1-8Z"/></svg>`;
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ${sw}><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-3 3-2.5-2.5 2.5-3Z"/></svg>`;
+    const id = tone === 'engine' ? 'ico-cat-engine'
+      : tone === 'suspension' ? 'ico-cat-suspension'
+      : tone === 'drivetrain' ? 'ico-cat-transmission'
+      : tone === 'brakes' ? 'ico-cat-brakes'
+      : tone === 'electrics' ? 'ico-cat-electric'
+      : 'ico-cat-other';
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#${id}"/></svg>`;
   }
 
   function getServiceIntervals(id) {
@@ -677,9 +677,9 @@
         </div>
         <div class="iv-controls">
           <input class="input iv-hours" type="number" step="0.5" inputmode="decimal" value="${iv.interval_hours ?? ''}" data-ivid="${iv.id}" title="Интервал, м/ч">
-          <button class="icon-btn iv-edit" data-ivid="${iv.id}" title="Переименовать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+          <button class="icon-btn iv-edit" data-ivid="${iv.id}" title="Переименовать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-edit"/></svg></button>
           <button class="icon-btn iv-toggle" data-ivid="${iv.is_enabled?'1':'0'}-${iv.id}" title="Вкл/выкл">${iv.is_enabled ? '✓' : '—'}</button>
-          <button class="icon-btn iv-del danger-ghost" data-ivid="${iv.id}" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12"/></svg></button>
+          <button class="icon-btn iv-del danger-ghost" data-ivid="${iv.id}" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-trash"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -766,69 +766,25 @@
       setNextService(0, noPlan);
       return;
     }
-    const cur = Number(moto.hours || 0);
-    const enriched = [];
-
-    // Source 1: manual maintenance plans (next_hours_interval / next_days_interval).
-    const items = JSON.parse(bridge.getMaintenance(moto.id, 'Все', '') || '[]');
-    for (const r of items) {
-      if (!((r.next_hours_interval && Number(r.next_hours_interval) > 0) || (r.next_days_interval && Number(r.next_days_interval) > 0))) continue;
-      const dueHours = r.next_hours_interval ? (Number(r.hours || 0) + Number(r.next_hours_interval)) : null;
-      const dueDate = r.next_days_interval ? addDays(r.date || today(), Number(r.next_days_interval)) : null;
-      const hoursLeft = dueHours != null ? (dueHours - cur) : null;
-      const daysLeft = dueDate ? daysBetween(today(), dueDate) : null;
-      let score = 999999;
-      if (hoursLeft != null) score = Math.min(score, hoursLeft * 10);
-      if (daysLeft != null) score = Math.min(score, daysLeft);
-      enriched.push({ ...r, dueHours, dueDate, hoursLeft, daysLeft, score, src: 'maint' });
-    }
-
-    // Source 2: automatic service intervals (hours-based).
-    for (const iv of getServiceIntervals(moto.id)) {
-      if (!iv.is_enabled) continue;
-      const dueHours = Number(iv.last_service_hours || 0) + Number(iv.interval_hours || 0);
-      const hoursLeft = dueHours - cur;
-      enriched.push({ id: iv.id, title: iv.title, category: iv.category, hours: iv.last_service_hours,
-        next_hours_interval: iv.interval_hours, dueHours, dueDate: null, hoursLeft, daysLeft: null,
-        score: hoursLeft * 10, src: 'interval' });
-    }
-
-    if (!enriched.length) {
+    // Единый расчёт: берём самый срочный регламент (наименьший remaining).
+    const items = recalculateMaintenance(moto.id);
+    if (!items.length) {
       setCount(noPlan);
       setNextService(0, noPlan);
       return;
     }
-    enriched.sort((a, b) => a.score - b.score);
-    const best = enriched[0];
+    const best = items[0];
+    let when;
+    if (best.remaining <= 0) when = `просрочено на ${fmtNum(Math.abs(best.remaining),1)} м/ч`;
+    else if (best.remaining <= 1.0) when = `скоро ТО: осталось ${fmtNum(best.remaining,1)} м/ч`;
+    else when = `через ${fmtNum(best.remaining,1)} м/ч`;
+    setCount(`${items.length} зап. • ${when} • ${best.title || 'ТО'}`);
 
-    const intervalHours = Number(best.next_hours_interval || 0);
-    let remainPct;
-    if (intervalHours > 0 && best.dueHours != null) {
-      const remainingHours = Math.max(0, Number(best.dueHours) - cur);
-      remainPct = Math.min(100, Math.max(0, Math.round((remainingHours / intervalHours) * 100)));
-    } else if (best.next_days_interval) {
-      const totalDays = Number(best.next_days_interval) || 1;
-      const leftDays = best.daysLeft != null ? Math.max(0, best.daysLeft) : 0;
-      remainPct = Math.min(100, Math.max(0, Math.round((leftDays / totalDays) * 100)));
-    } else if (best.dueDate) {
-      const totalDays = Number(best.next_days_interval) || Math.max(1, daysBetween(best.date || today(), best.dueDate));
-      const leftDays = Math.max(0, daysBetween(today(), best.dueDate));
-      remainPct = Math.min(100, Math.max(0, Math.round((leftDays / totalDays) * 100)));
-    } else {
-      remainPct = 0;
-    }
-    const level = remainPct <= 0 ? 'crit' : (remainPct <= 25 ? 'warn' : 'ok');
-
-    const whenParts = [];
-    if (best.hoursLeft != null) whenParts.push(best.hoursLeft < 0 ? `просрочено на ${fmtNum(Math.abs(best.hoursLeft),1)} м/ч` : `через ${fmtNum(best.hoursLeft,1)} м/ч`);
-    if (best.daysLeft != null) whenParts.push(`через ${best.daysLeft} дн.`);
-    const when = whenParts.length ? whenParts.join(' • ') : 'интервал задан';
-    setCount(`${enriched.length} зап. • ${when} • ${best.title || 'ТО'}`);
-
-    let remainText = noPlan;
-    if (best.hoursLeft != null) remainText = best.hoursLeft < 0 ? `Просрочено: ${fmtNum(Math.abs(best.hoursLeft),1)} м/ч` : `Осталось: ${fmtNum(best.hoursLeft,1)} м/ч`;
-    else if (best.daysLeft != null) remainText = `Осталось: ${best.daysLeft} дн.`;
-    setNextService(remainPct, remainText, level);
+    const level = best.remaining <= 0 ? 'crit' : (best.remaining <= 1.0 ? 'warn' : 'ok');
+    const remainText = best.remaining <= 0
+      ? `Просрочено: ${fmtNum(Math.abs(best.remaining),1)} м/ч`
+      : `Осталось: ${fmtNum(best.remaining,1)} м/ч`;
+    setNextService(best.pct, remainText, level);
   }
 
   function setNextService(pct, remainText, level) {
@@ -841,53 +797,81 @@
     if (remainEl) remainEl.textContent = remainText || 'Нет плановых интервалов';
   }
 
-  // Unified reminder engine: runs on every hours change from any source.
-  function evaluateServiceReminders(motorcycleId, prevHours, newHours) {
-    const moto = state.motorcycles.find(m => m.id === motorcycleId) || selectedMoto();
-    const intervals = getServiceIntervals(motorcycleId);
-    const due = [];
-    for (const iv of intervals) {
-      if (!iv.is_enabled) continue;
-      const next = Number(iv.last_service_hours || 0) + Number(iv.interval_hours || 0);
-      const remaining = next - Number(newHours || 0);
-      if (remaining <= 1.0) due.push({ iv, next, remaining });
-    }
-    const banner = $('serviceBanner');
-    if (banner && motorcycleId === state.selectedId) {
-      if (due.length) {
-        const overdue = due.some(d => d.remaining <= 0);
-        const worst = due.slice().sort((a, b) => a.remaining - b.remaining)[0];
-        banner.classList.remove('hidden', 'soon', 'overdue');
-        banner.classList.add(overdue ? 'overdue' : 'soon');
-        const t = $('serviceBannerTitle'), b = $('serviceBannerBody');
-        if (t) t.textContent = overdue ? 'Пора провести ТО!' : 'Скоро ТО';
-        if (b) b.textContent = (worst.iv.title || 'Регламент') + (overdue
-          ? ` — просрочено на ${fmtNum(Math.abs(worst.remaining), 1)} м/ч`
-          : ` — осталось ${fmtNum(worst.remaining, 1)} м/ч`);
-      } else {
-        banner.classList.add('hidden');
+  // Единый пересчёт регламентного ТО: nextDue/remaining/статус для всех активных регламентов,
+  // сортировка по срочности. ЧИСТЫЙ (без побочных эффектов) — для отрисовки.
+  function computeMaintenance(motoId){
+    const moto = state.motorcycles.find(m => m.id === motoId) || (selectedMoto() && selectedMoto().id === motoId ? selectedMoto() : null);
+    const cur = moto ? Number(moto.hours || 0) : 0;
+    const ivs = getServiceIntervals(motoId).filter(iv => iv.is_enabled && Number(iv.interval_hours) > 0);
+    return ivs.map(iv => {
+      const interval = Number(iv.interval_hours);
+      const lastDoneHours = Number(iv.last_service_hours || 0);
+      const nextDueHours = Number((lastDoneHours + interval).toFixed(1));
+      const remaining = Number((nextDueHours - cur).toFixed(1));
+      const status = remaining <= 0 ? 'overdue' : (remaining <= 1.0 ? 'soon' : 'ok');
+      const pct = Math.min(100, Math.max(0, Math.round((Math.max(0, remaining) / interval) * 100)));
+      return { id: iv.id, title: iv.title || 'Регламент', category: iv.category || 'Прочее',
+        interval, lastDoneHours, nextDueHours, remaining, status, pct, notifiedStage: iv.notified_stage || 'none' };
+    }).sort((a, b) => a.remaining - b.remaining);
+  }
+
+  // Публичный единый расчёт: считает статусы И обрабатывает напоминания (без спама, через notified_stage в БД).
+  function recalculateMaintenance(motoId){
+    const moto = state.motorcycles.find(m => m.id === motoId) || (selectedMoto() && selectedMoto().id === motoId ? selectedMoto() : null);
+    const items = computeMaintenance(motoId);
+    try { applyMaintenanceNotifications(moto, items); } catch (e) { console.warn('applyMaintenanceNotifications', e); }
+    return items;
+  }
+
+  function notifyMaintenance(title, text){
+    try { showToastSafe(text); } catch {}
+    try { if (bridge.showServiceNotification) bridge.showServiceNotification(title, text); } catch {}
+  }
+
+  function applyMaintenanceNotifications(moto, items){
+    const model = moto ? (moto.model || 'мотоцикл') : 'мотоцикл';
+    for (const it of items){
+      if (it.remaining <= 0 && it.notifiedStage !== 'overdue'){
+        try { bridge.updateIntervalNotified(it.id, 'overdue'); } catch {}
+        it.notifiedStage = 'overdue';
+        notifyMaintenance('EnduroLog: требуется ТО — ' + model, it.title + ' — просрочено на ' + fmtNum(Math.abs(it.remaining),1) + ' м/ч.');
+      } else if (it.remaining > 0 && it.remaining <= 1.0 && it.notifiedStage === 'none'){
+        try { bridge.updateIntervalNotified(it.id, 'soon'); } catch {}
+        it.notifiedStage = 'soon';
+        notifyMaintenance('EnduroLog: скоро ТО — ' + model, it.title + ' — осталось ' + fmtNum(it.remaining,1) + ' м/ч.');
       }
     }
-    const model = moto ? (moto.model || 'мотоцикл') : 'мотоцикл';
-    for (const d of due) {
-      const key = `notified_${motorcycleId}_${d.iv.id}_${Math.round(d.next * 10)}`;
-      let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch {}
-      if (seen) continue;
-      try { localStorage.setItem(key, '1'); } catch {}
-      const overdue = d.remaining <= 0;
-      const title = (overdue ? 'EnduroLog: пора ТО — ' : 'EnduroLog: скоро ТО — ') + model;
-      const text = (d.iv.title || 'Регламент') + (overdue
-        ? ` — просрочено на ${fmtNum(Math.abs(d.remaining), 1)} м/ч`
-        : ` — осталось ${fmtNum(d.remaining, 1)} м/ч`) + '.';
-      try { if (bridge.showServiceNotification) bridge.showServiceNotification(title, text); } catch {}
+    updateServiceBanner(items);
+  }
+
+  function updateServiceBanner(items){
+    const banner = $('serviceBanner'); if (!banner) return;
+    const due = (items || []).filter(it => it.remaining <= 1.0);
+    if (due.length){
+      const overdue = due.some(d => d.remaining <= 0);
+      const worst = due[0];
+      banner.classList.remove('hidden','soon','overdue');
+      banner.classList.add(overdue ? 'overdue' : 'soon');
+      const t = $('serviceBannerTitle'), b = $('serviceBannerBody');
+      if (t) t.textContent = overdue ? 'Пора провести ТО!' : 'Скоро ТО';
+      if (b) b.textContent = (worst.title || 'Регламент') + (overdue
+        ? ` — просрочено на ${fmtNum(Math.abs(worst.remaining),1)} м/ч`
+        : ` — осталось ${fmtNum(worst.remaining,1)} м/ч`);
+    } else {
+      banner.classList.add('hidden');
     }
+  }
+
+  // Совместимость: централизованный хук на любое изменение моточасов (BLE / трек / +0.5 / ручной).
+  function evaluateServiceReminders(motorcycleId){
+    try { recalculateMaintenance(motorcycleId); } catch (e) { console.warn('evaluateServiceReminders', e); }
   }
 
   function addDays(dateStr, days) { const d = new Date(dateStr + 'T00:00:00'); if (isNaN(d.getTime())) return dateStr; d.setDate(d.getDate() + Number(days||0)); return d.toISOString().slice(0,10); }
   function daysBetween(a, b) { const da = new Date(a + 'T00:00:00'); const db = new Date(b + 'T00:00:00'); return Math.round((db - da) / 86400000); }
-  function iconWrench(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 7l3 3-7 7H7v-3zM14 7l1-3 2 2-3 1z"/></svg>'; }
-  function iconBike(){ return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5A1.5 1.5 0 0 1 4 8h2l1.2-2h7.6L16 8h2a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 18 19H6a1.5 1.5 0 0 1-1.5-1.5Z"/><circle cx="12" cy="13.5" r="3.3"/><path d="M20 3.5v3M18.5 5h3"/></svg>'; }
-  function iconCamera(){ return '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M7 7l1.2-2h7.6L17 7h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2Z"/><circle cx="12" cy="13" r="3.2"/></svg>'; }
+  function iconWrench(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-wrench"/></svg>'; }
+  function iconBike(){ return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-moto"/></svg>'; }
+  function iconCamera(){ return '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-camera-plus"/></svg>'; }
   function photoPlaceholder(iconFn, label='НЕТ ФОТО') {
     return `<div class="photo-empty">${iconFn()}<span>${esc(label)}</span></div>`;
   }
@@ -943,24 +927,20 @@
     const moto = selectedMoto();
     if (!moto) { panel.style.display = 'none'; return; }
     const cur = Number(moto.hours || 0);
-    const ivs = getServiceIntervals(moto.id).filter(iv => iv.is_enabled && Number(iv.interval_hours) > 0);
-    const rows = ivs.map(iv => {
-      const interval = Number(iv.interval_hours);
-      const due = Number(iv.last_service_hours || 0) + interval;
-      const remaining = due - cur;
-      const pct = Math.min(100, Math.max(0, Math.round((Math.max(0, remaining) / interval) * 100)));
-      return { id: iv.id, title: iv.title || 'Регламент', category: iv.category || 'Прочее', remaining, interval, pct };
-    }).sort((a, b) => a.remaining - b.remaining).slice(0, 3);
-    if (!rows.length) { panel.style.display = 'none'; return; }
+    const items = recalculateMaintenance(moto.id);
+    if (!items.length) { panel.style.display = 'none'; return; }
     panel.style.display = '';
-    box.innerHTML = rows.map(r => {
-      const rem = r.remaining < 0 ? `Просрочено на ${fmtNum(Math.abs(r.remaining),1)} м/ч` : `через ${fmtNum(r.remaining,1)} м/ч`;
-      const lvl = r.pct <= 0 ? 'crit' : (r.pct <= 25 ? 'warn' : 'ok');
+    box.innerHTML = items.map(r => {
+      let rem, lvl;
+      if (r.remaining <= 0) { rem = `просрочено на ${fmtNum(Math.abs(r.remaining),1)} м/ч`; lvl = 'crit'; }
+      else if (r.remaining <= 1.0) { rem = `скоро ТО: осталось ${fmtNum(r.remaining,1)} м/ч`; lvl = 'warn'; }
+      else { rem = `через ${fmtNum(r.remaining,1)} м/ч`; lvl = 'ok'; }
+      const target = `на ${fmtNum(r.nextDueHours,1)} м/ч`;
       return '<div class="upcoming-card">'
         + '<div class="upcoming-top"><span class="upcoming-title">' + esc(r.title) + '</span>'
         + '<span class="upcoming-rem ' + lvl + '">' + rem + '</span></div>'
         + '<div class="upcoming-bar"><span class="upcoming-bar-fill ' + lvl + '" style="width:' + r.pct + '%"></span></div>'
-        + '<div class="upcoming-foot"><span class="upcoming-cat">' + esc(r.category) + '</span>'
+        + '<div class="upcoming-foot"><span class="upcoming-cat">' + esc(r.category) + ' • ' + target + '</span>'
         + '<button type="button" class="upcoming-done" data-uact="done" data-id="' + r.id + '" data-title="' + esc(r.title) + '" data-cat="' + esc(r.category) + '">✓ Выполнено</button></div>'
         + '</div>';
     }).join('');
@@ -969,9 +949,8 @@
       try {
         bridge.saveMaintenance(JSON.stringify({ motorcycle_id: moto.id, category: b.dataset.cat, title: b.dataset.title, date: today(), hours: cur, km: Number(moto.km || 0), cost: 0, notes: 'Выполнено по регламенту', reminder_enabled: false }));
       } catch {}
-      try { if (bridge.evaluateReminders) bridge.evaluateReminders(moto.id); } catch {}
       loadAll();
-      showToastSafe('Работа выполнена — счётчик сброшен');
+      showToastSafe('Работа выполнена — счётчик сброшен на новый цикл');
     });
   }
 
@@ -996,13 +975,13 @@
       el.dataset.mact = 'edit';
       el.dataset.id = String(r.id);
       const metaParts = [];
-      if (r.date) metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>${esc(r.date)}</span>`);
-      if (r.hours != null && r.hours !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>${esc(fmtNum(r.hours,1))} м/ч</span>`);
-      if (r.km != null && r.km !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19h16"/><path d="M6 16 9 8l3 4 3-6 3 10"/></svg>${esc(fmtKm(r.km))} км</span>`);
+      if (r.date) metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-calendar"/></svg>${esc(r.date)}</span>`);
+      if (r.hours != null && r.hours !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-hours"/></svg>${esc(fmtNum(r.hours,1))} м/ч</span>`);
+      if (r.km != null && r.km !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg>${esc(fmtKm(r.km))} км</span>`);
       const photoSrc = String(r.photo_uri || r.photo_path || '').trim();
       const photo = photoSrc
         ? `<img class="maint-card-thumb" src="${esc(photoSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">`
-        : `<span class="maint-card-thumb maint-card-thumb-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l1.2-2h7.6L17 7h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2Z"/><circle cx="12" cy="13" r="3.2"/></svg></span>`;
+        : `<span class="maint-card-thumb maint-card-thumb-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-camera-plus"/></svg></span>`;
       el.innerHTML = `
         <div class="maint-card-icon">${iconForCategory(r.category)}</div>
         <div class="maint-card-body">
@@ -1016,7 +995,7 @@
         <div class="maint-card-right">
           ${photo}
           <button class="maint-arrow-btn maint-card-arrow" data-mact="edit" data-id="${r.id}" aria-label="Открыть запись" title="Открыть">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-chevron"/></svg>
           </button>
         </div>`;
       list.appendChild(el);
@@ -1363,7 +1342,7 @@
       const el = document.createElement('div');
       el.className = 'item';
       el.innerHTML = `
-        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16v10H4zM9 7V5h6v2M9 11h6"/></svg></div>
+        <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-bag"/></svg></div>
         <div class="body">
           <div class="title">${esc(c.name || 'РАСХОДНИК')}</div>
           <div class="sub">${c.part_number ? 'АРТИКУЛ: ' + esc(c.part_number) : 'АРТИКУЛ НЕ УКАЗАН'}${c.notes ? '\n' + esc(c.notes) : ''}</div>
@@ -1846,7 +1825,7 @@
         + '<div class="wp-card-actions">'
         +   '<button type="button" class="wp-act" data-wact="show" data-id="' + wp.id + '">Показать</button>'
         +   '<button type="button" class="wp-act wp-act-route" data-wact="route" data-id="' + wp.id + '">\uD83E\uDDED Маршрут</button>'
-        +   '<button type="button" class="wp-act wp-act-del" data-wact="del" data-id="' + wp.id + '" aria-label="Удалить метку" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12"/></svg></button>'
+         +   '<button type="button" class="wp-act wp-act-del" data-wact="del" data-id="' + wp.id + '" aria-label="Удалить метку" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-trash"/></svg></button>'
         + '</div></div>';
     }).join('');
     qa('[data-wact]', list).forEach(b => {
@@ -2086,8 +2065,8 @@
       Object.keys(ROUTE_PALETTES).forEach(key => {
         const id = 'turn-arrow-' + key;
         if (map.hasImage && map.hasImage(id)) return;
-        const pal = ROUTE_PALETTES[key];
-        const data = turnArrowIconData(pal.arrowBody, pal.arrowCasing);
+        // Белый наконечник с тёмной обводкой — единый стиль с белой «ножкой» стрелки.
+        const data = turnArrowIconData('#FFFFFF', '#111827');
         if (data) map.addImage(id, data, { pixelRatio: 2 });
       });
     } catch (e) { try { console.warn('turn-arrow icon', e); } catch {} }
@@ -2113,6 +2092,7 @@
   function hideArrow() {
     const map = state.trackMap; if (!map) return;
     try { if (map.getSource('turn-arrow')) map.getSource('turn-arrow').setData({ type:'FeatureCollection', features: [] }); } catch {}
+    try { if (map.getSource('turn-arrow-tail')) map.getSource('turn-arrow-tail').setData({ type:'FeatureCollection', features: [] }); } catch {}
   }
   // Точка на полилинии через distM метров от вершины i (строго по ходу маршрута).
   function pointAlongPolyline(coords, i, distM) {
@@ -2130,34 +2110,64 @@
     const last = coords[coords.length - 1];
     return [last[0], last[1]];
   }
+  // Собирает «ножку» стрелки из реальных точек маршрута: участок за backM метров до
+  // вершины, сама вершина, участок fwdM метров после вершины. Возвращает ломаную (WGS84
+  // [lon,lat]), конечную точку-наконечник tip и азимут её последних метров.
+  function buildArrowTail(coords, i, backM, fwdM) {
+    if (!coords || i < 0 || i >= coords.length) return null;
+    const fwd = [coords[i]];
+    let rem = Math.max(0, fwdM);
+    for (let k = i; k < coords.length - 1 && rem > 0; k++) {
+      const a = coords[k], b = coords[k + 1];
+      const seg = geoDistM(a[1], a[0], b[1], b[0]);
+      if (!(seg > 0)) continue;
+      if (seg >= rem) { const t = rem / seg; fwd.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); rem = 0; }
+      else { fwd.push(b); rem -= seg; }
+    }
+    const back = [];
+    rem = Math.max(0, backM);
+    for (let k = i; k > 0 && rem > 0; k--) {
+      const a = coords[k], b = coords[k - 1];
+      const seg = geoDistM(a[1], a[0], b[1], b[0]);
+      if (!(seg > 0)) continue;
+      if (seg >= rem) { const t = rem / seg; back.unshift([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); rem = 0; }
+      else { back.unshift(b); rem -= seg; }
+    }
+    const line = back.concat(fwd);
+    const tip = fwd[fwd.length - 1];
+    let brg;
+    const from = pointAlongPolyline(coords, i, Math.max(0, fwdM - 6));
+    if (geoDistM(from[1], from[0], tip[1], tip[0]) >= 1) brg = geoBearing(from[1], from[0], tip[1], tip[0]);
+    else if (fwd.length >= 2) brg = geoBearing(fwd[fwd.length - 2][1], fwd[fwd.length - 2][0], tip[1], tip[0]);
+    else if (i > 0) brg = geoBearing(coords[i - 1][1], coords[i - 1][0], tip[1], tip[0]);
+    else brg = 0;
+    return { line, tip, brg };
+  }
   function updateTurnArrow(nav) {
     const map = state.trackMap; if (!map) return;
     if (!nav || !nav.arrowCoords || nav.nextTurnIndex == null || !nav.arrowCoords[nav.nextTurnIndex]) { hideArrow(); return; }
     const coords = nav.arrowCoords, i = nav.nextTurnIndex;
     if (i < 0 || i >= coords.length) { hideArrow(); return; }
-    const v = coords[i];
-    // Азимут строго по ИСХОДЯЩЕМУ сегменту после вершины поворота:
-    // берём точку в ~15 м дальше по маршруту, чтобы мелкие изломы GPS-трека не сбивали угол.
-    let brg = null;
-    if (i < coords.length - 1) {
-      const ahead = pointAlongPolyline(coords, i, 15);
-      if (geoDistM(v[1], v[0], ahead[1], ahead[0]) >= 1) brg = geoBearing(v[1], v[0], ahead[1], ahead[0]);
-      else brg = geoBearing(v[1], v[0], coords[i + 1][1], coords[i + 1][0]);
-    }
-    if (brg == null) {
-      // Конечная точка маршрута: ориентируем стрелку по направлению подхода.
-      if (i > 0) { const prev = coords[i - 1]; brg = geoBearing(prev[1], prev[0], v[1], v[0]); }
-      else brg = 0;
-    }
     if (!map.getSource('turn-arrow') || !map.getLayer('turn-arrow-symbol')) return;
+    // ~22 м назад по маршруту, вершина, ~13 м вперёд — ножка повторяет изгиб дороги.
+    const tail = buildArrowTail(coords, i, 22, 13);
+    if (!tail || !tail.line || tail.line.length < 2) { hideArrow(); return; }
     try {
+      const dispLine = tail.line.map(p => dispCoord(p[0], p[1]));
+      if (map.getSource('turn-arrow-tail')) {
+        map.getSource('turn-arrow-tail').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: dispLine } });
+      }
+      // Наконечник — строго в конце исходящего отрезка, повёрнут по его последним метрам.
       map.getSource('turn-arrow').setData({
         type: 'Feature',
-        geometry: { type: 'Point', coordinates: dispCoord(v[0], v[1]) },
-        properties: { rotate: brg }
-      });
+        geometry: { type: 'Point', coordinates: dispCoord(tail.tip[0], tail.tip[1]) },
+        properties: { rotate: tail.brg }
+       });
     } catch {}
   }
+  // Опциональный тестовый хук: активен ТОЛЬКО если хост задал window.__EL_TEST до загрузки скрипта.
+  // Продакшн-WebView флаг не выставляет → код без изменений. Нужен для headless-сверки стрелки/HUD.
+  try { if (window.__EL_TEST) { window.__EL = { state: state, updateTurnArrow: updateTurnArrow, hideArrow: hideArrow, buildArrowTail: buildArrowTail, renderTbt: renderTbt, maneuverArrowSvg: maneuverArrowSvg, setNavMode: setNavMode, recalculateMaintenance: recalculateMaintenance, computeMaintenance: computeMaintenance, renderUpcomingWork: renderUpcomingWork, renderUpcoming: renderUpcoming, getServiceIntervals: getServiceIntervals, loadAll: loadAll, selectedMoto: selectedMoto }; } } catch (e) {}
   let _flowRaf = null, _flowOff = 0;
   function startRouteFlow() {
     stopRouteFlow();
@@ -2185,33 +2195,35 @@
   }
   // Векторная стрелка манёвра для верхнего виджета.
   function maneuverArrowSvg(type) {
+    // Симметричные шевронные наконечники (viewBox 24×24): остриё точно стыкуется со стержнем.
     const p = {
-      straight: 'M12 20V6M12 6l-4 4M12 6l4 4',
-      slight_left: 'M17 20v-6a4 4 0 0 0-4-4H8M8 10l3-3M8 10l3 3',
-      left: 'M18 20v-8a4 4 0 0 0-4-4H8M8 8L5 11l3 3',
-      sharp_left: 'M18 20v-9a4 4 0 0 0-4-4H9M9 7L5 11l4 4',
-      slight_right: 'M7 20v-6a4 4 0 0 1 4-4h5M16 10l-3-3M16 10l-3 3',
-      right: 'M6 20v-8a4 4 0 0 1 4-4h6M16 8l3 3-3 3',
-      sharp_right: 'M6 20v-9a4 4 0 0 1 4-4h5M15 7l4 4-4 4',
-      uturn: 'M8 20V9a4 4 0 0 1 8 0v7M16 16l3-3M16 16l-3-3',
+      straight: 'M12 20V7M8 11l4-4 4 4',
+      slight_left: 'M16 20v-5a5 5 0 0 0-5-5H9M12 6l-4 4 4 4',
+      left: 'M16 20v-8a4 4 0 0 0-4-4H8M11 4l-4 4 4 4',
+      sharp_left: 'M17 20v-9a4 4 0 0 0-4-4H9M12 3l-4 4 4 4',
+      slight_right: 'M8 20v-5a5 5 0 0 1 5-5h2M12 6l4 4-4 4',
+      right: 'M8 20v-8a4 4 0 0 1 4-4h4M13 4l4 4-4 4',
+      sharp_right: 'M7 20v-9a4 4 0 0 1 4-4h4M12 3l4 4-4 4',
+      uturn: 'M7 20V10a5 5 0 0 1 10 0v4M13 12l4 4-4 4',
       arrive: 'M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z'
     };
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (p[type] || p.straight) + '"/></svg>';
+    return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + (p[type] || p.straight) + '"/></svg>';
   }
-  // Кнопка «Сбросить маршрут» всегда на 12px выше верхней кромки нижней шторки (в навигаторе),
-  // иначе — у самого низа окна карты. Отслеживает реальную высоту панели (развёрнута/свёрнута).
+  // Кнопка «Сбросить маршрут» позиционируется через CSS: в обычном режиме — bottom:12px,
+  // в навигаторе — над верхней кромкой HUD (calc(var(--hud-height)+12px)). Здесь лишь
+  // сообщаем реальную высоту панели через --hud-height (без inline-bottom, чтобы не залипало).
   function positionRouteReset() {
     const pill = $('btnRouteReset'); if (!pill) return;
     const hud = $('navHud');
+    const wrap = $('mapWrap') || (pill && pill.parentElement);
     try {
       if (state.navMode && hud && !hud.classList.contains('hidden')) {
         const r = hud.getBoundingClientRect();
         const vh = window.innerHeight || document.documentElement.clientHeight || 0;
         const panelH = Math.max(0, vh - r.top);
-        pill.style.bottom = Math.round(panelH + 12) + 'px';
-      } else {
-        pill.style.bottom = '12px';
+        if (wrap && wrap.style) wrap.style.setProperty('--hud-height', Math.round(panelH) + 'px');
       }
+      pill.style.bottom = ''; // CSS сам ставит 12px (обычный) или calc(var(--hud-height)+12px) (навигатор)
     } catch {}
   }
   function renderTbt() {
@@ -2416,14 +2428,14 @@
       map.addControl(new maplibregl.NavigationControl({showCompass:true, visualizePitch:true}), 'top-right');
 
       // Сворачиваемый переключатель слоёв (раскрытие вбок) + мини-пиля визуальных стилей
-      const LAYERS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="M2 12.5l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>';
-      const PALETTE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.6-1.3-.4-.4-.6-.8-.6-1.3 0-1.1.9-2 2-2H16a5 5 0 0 0 5-5c0-3.9-4-6.4-9-6.4Z"/><circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor" stroke="none"/></svg>';
+      const LAYERS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-layers"/></svg>';
+      const PALETTE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-palette"/></svg>';
       // Тематические иконки для квадратной кнопки стиля (16×16), цвет через CSS per data-style
       const STYLE_ICONS = {
-        garmin:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
-        nightradar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 19 6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
-        tactical:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 6-7 9-4-3-7-5-7-9V6l7-3Z"/><path d="M15 9l-2.2 4.8L9 16l2.2-4.8L15 9Z" fill="currentColor" stroke="none"/></svg>',
-        classic:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>'
+        garmin:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-style-garmin"/></svg>',
+        nightradar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-style-nightradar"/></svg>',
+        tactical:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-style-tactical"/></svg>',
+        classic:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-style-classic"/></svg>'
       };
       class BaseLayerControl {
         onAdd(map){
@@ -2522,8 +2534,16 @@
           map.addLayer({ id:'route-line-main', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#D91A9C','line-width':5.5,'line-opacity':1} });
           // Бегущий световой поток вдоль маршрута (направление движения).
           map.addLayer({ id:'route-flow', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':5.5,'line-opacity':0.55,'line-dasharray':[0.6,10],'line-dashoffset':0} });
-          // Стрелка ближайшего поворота — MapLibre symbol с Canvas-иконкой фиксированного экранного размера.
+          // Стрелка ближайшего поворота: «ножка» (два линейных слоя, строго ПОД наконечником)
+          // + наконечник-иконка (symbol) фиксированного экранного размера.
           ensureTurnArrowIcons(map);
+          map.addSource('turn-arrow-tail', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
+          map.addLayer({ id:'turn-arrow-tail-casing', type:'line', source:'turn-arrow-tail',
+            layout:{'line-cap':'round','line-join':'round'},
+            paint:{'line-color':'#111827','line-width':7,'line-opacity':1} });
+          map.addLayer({ id:'turn-arrow-tail-body', type:'line', source:'turn-arrow-tail',
+            layout:{'line-cap':'round','line-join':'round'},
+            paint:{'line-color':'#FFFFFF','line-width':4,'line-opacity':1} });
           map.addSource('turn-arrow', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
           map.addLayer({
             id:'turn-arrow-symbol', type:'symbol', source:'turn-arrow',
@@ -2756,27 +2776,27 @@
           </div>
           <div class="sub track-item-date">${esc(date)}${t.elevation_gain_m ? ' • НАБОР ' + Math.round(t.elevation_gain_m) + ' М' : ''}</div>
           <div class="track-item-metrics">
-            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16c4-8 10-9 16-4"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="12" r="2"/></svg>${fmtNum(t.distance_km, 1)} КМ</span>
-            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/></svg>${esc(dur)}</span>
-            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 14 4 6h16l-8 8Z"/><circle cx="12" cy="17" r="2"/></svg>СР. ${fmtNum(avgKmh, 1)} КМ/Ч</span>
+            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg>${fmtNum(t.distance_km, 1)} КМ</span>
+            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-clock"/></svg>${esc(dur)}</span>
+            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-speed"/></svg>СР. ${fmtNum(avgKmh, 1)} КМ/Ч</span>
             ${t.max_speed_kmh ? `<span class="track-metric muted-metric">МАКС ${fmtNum(t.max_speed_kmh,0)}</span>` : ''}
           </div>
         </div>
         <div class="track-item-actions">
           <button class="track-action-btn ${shown ? 'active' : ''}" data-tact="show" data-id="${t.id}" aria-label="${shown ? 'Скрыть трек' : 'Показать трек'}" title="${shown ? 'Скрыть с карты' : 'Показать на карте'}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-eye"/></svg>
             <span>${shown ? 'СКРЫТЬ' : 'ПОКАЗАТЬ'}</span>
           </button>
           <button class="track-action-btn" data-tact="gpx" data-id="${t.id}" aria-label="Экспорт в GPX" title="Экспорт в GPX">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M5 19h14"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-download"/></svg>
             <span>GPX</span>
           </button>
           <button class="track-action-btn" data-tact="guide" data-id="${t.id}" aria-label="Вести по треку" title="Вести по треку (навигация)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-arrow"/></svg>
             <span>ВЕСТИ ПО ТРЕКУ</span>
           </button>
           <button class="track-action-btn danger" data-tact="deltrack" data-id="${t.id}" aria-label="Удалить трек" title="Удалить трек">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-trash"/></svg>
             <span>УДАЛИТЬ</span>
           </button>
         </div>`;
