@@ -655,13 +655,11 @@ body {
 #trackControlPanel.paused { border:2px solid #B58938; }
 
 /* v0.4.1 fixes */
-#btnNavClose, .nav-close-btn, .nav-btn-orient {
+.nav-close-btn, .nav-btn-orient {
   color: #EAE8E1 !important;
   background: #2A2A27 !important;
   border: 1px solid #55554F !important;
 }
-#btnNavClose svg { stroke: #EAE8E1 !important; }
-#btnNavClose span { color: #EAE8E1 !important; }
 
 /* v0.4.2 */
 .small-btn.track-toggle-active {
@@ -2301,82 +2299,166 @@ body.nav-mode-active .nav-hud { z-index: 10010 !important; }
 /* Track-finish warning: readable contrast on dark themes */
 .track-finish-warn { color:#FFB4AB; background:rgba(212,95,95,.14); border:1px solid var(--danger); border-radius:10px; padding:10px 12px; }
 
-/* ===== v1.2.1: плавающий HUD навигатора по референсу (без шторки) ===== */
-.nav-float-hud { position:absolute; left:10px; right:10px; bottom:calc(env(safe-area-inset-bottom, 12px) + 10px); z-index:10005; display:flex; flex-direction:column; gap:10px; }
-.nav-float-hud.hidden { display:none !important; }
+/* ===== v1.2.2: нижний HUD навигатора — единое тёмное «стекло» + оранжевые акценты ===== */
+.nav-float-hud {
+  /* Единая тёмная стеклянная панель с оранжевым акцентом (все темы) */
+  --hud-text: #F5F8FC;
+  --hud-sub: rgba(245, 248, 252, .62);
+  --hud-green: #4ADE80;
+  --hud-accent: #FF6B00;
+  --hud-accent-soft: rgba(255, 107, 0, .30);
+  --hud-speedo-bg: radial-gradient(circle at 50% 42%, #16202e 0%, #0a1018 74%);
+  --hud-speedo-track: rgba(255, 255, 255, .13);
+  --hud-card-bg: rgba(255, 255, 255, 0.04);
+  --hud-card-border: rgba(255, 255, 255, 0.14);
+  --hud-btn-bg: rgba(255, 255, 255, 0.05);
+  --hud-btn-border: #FF6B00;
+  --hud-close-bg: rgba(255, 255, 255, 0.05);
+  --hud-close-border: rgba(255, 255, 255, 0.16);
+  --hud-primary-bg: linear-gradient(135deg, #FF7A00 0%, #FF4D00 100%);
+  --hud-primary-border: transparent;
+  --hud-primary-glow: 0 4px 14px rgba(255, 90, 0, .32);
+  --hud-primary-text: #FFFFFF;
+  --hud-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+
+  position: absolute;
+  left: 14px; right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 12px) + 10px);
+  z-index: 10005;
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 12px 14px;
+  color: var(--hud-text);
+  font-family: "Roboto Condensed", "Arial Narrow", "Segoe UI", Roboto, sans-serif;
+  background: rgba(15, 23, 34, 0.88);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+.nav-float-hud.hidden { display: none !important; }
+.nav-float-hud button { pointer-events: auto; }
 /* мягкий нижний скрим для читаемости поверх карты */
-.map-wrap.nav-active::after { content:''; position:absolute; left:0; right:0; bottom:0; height:170px; background:linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 100%); pointer-events:none; z-index:10004; }
-:root[data-theme="field-day"] .map-wrap.nav-active::after { background:linear-gradient(to top, rgba(0,0,0,0.28) 0%, transparent 100%); }
-.nav-hud-telemetry { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-/* Круглый спидометр — строго квадратный контейнер, без овала */
-.nav-speedo { position:relative; width:78px; height:78px; min-width:78px; aspect-ratio:1 / 1; border-radius:50%; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.nav-speedo-svg { position:absolute; inset:0; width:78px; height:78px; transform: rotate(-90deg); }
-.nav-speedo-track { fill:none; stroke:rgba(120,120,110,.30); stroke-width:3.5; }
-.nav-speedo-arc { fill:none; stroke:#D96B27; stroke-width:3.5; stroke-linecap:round; stroke-dasharray:201; stroke-dashoffset:201; transition:stroke-dashoffset .4s ease; }
-.nav-speedo-center { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; color:#EAE8E1; text-shadow:0 1px 3px rgba(0,0,0,.55); }
-.nav-speedo-center strong { font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; }
-.nav-speedo-center small { font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; opacity:.85; margin-top:2px; }
-/* Центральный блок — ПРОЗРАЧНЫЙ, только две тонкие вертикальные разделительные линии */
-.nav-tele-mid { flex:1 1 auto; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:transparent; border:0; border-left:1px solid rgba(128,128,128,.35); border-right:1px solid rgba(128,128,128,.35); backdrop-filter:none; padding:6px 8px; color:#EAE8E1; text-shadow:0 1px 3px rgba(0,0,0,.5); }
-.nav-tele-ico { width:18px; height:18px; opacity:.9; }
-.nav-tele-main { display:flex; align-items:baseline; gap:4px; }
-.nav-tele-main strong { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
-.nav-tele-main small { font-size:10px; font-weight:700; opacity:.8; }
-.nav-tele-timer strong { font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; opacity:.9; }
-/* Правая карточка дистанции — компактная, иконка сверху */
-.nav-dist-card { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 14px; border-radius:18px; backdrop-filter:blur(10px); min-width:96px; }
-.nav-dist-card .nav-tele-ico { width:18px; height:18px; margin-bottom:2px; }
-.nav-dist-main { display:flex; flex-direction:column; align-items:center; line-height:1.05; }
-.nav-dist-big { display:flex; align-items:baseline; gap:3px; }
-.nav-dist-big strong { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
-.nav-dist-big span { font-size:11px; font-weight:800; opacity:.8; }
-.nav-dist-main small { font-size:10px; font-weight:700; opacity:.8; margin-top:2px; }
-.nav-hud-controls { display:flex; align-items:center; gap:10px; }
-.nav-act { flex:1 1 auto; height:48px; border:0; border-radius:14px; font-size:14px; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(10px); }
-.nav-act:active { transform:translateY(1px); }
-.nav-act-close { flex:0 0 auto; width:48px; height:48px; min-width:48px; aspect-ratio:1/1; border-radius:50%; border:0; font-size:18px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(10px); }
-.nav-act-close:active { transform:translateY(1px); }
-/* Водяной знак атрибуции MapLibre прячем в навигаторе, чтобы не торчал из-под ✕ */
+.map-wrap.nav-active::after { content:''; position:absolute; left:0; right:0; bottom:0; height:220px; background:linear-gradient(to top, rgba(2,7,14,.70) 0%, rgba(2,7,14,.26) 48%, rgba(2,7,14,0) 100%); pointer-events:none; z-index:10004; }
+
+/* Верхний ряд телеметрии: спидометр слева — высота по центру — дистанция справа */
+.nav-hud-telemetry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+
+/* Круглый спидометр 74px: оранжевое кольцо + свечение (геометрия дуги C=2π·32, шкала 270° сохранена) */
+.nav-speedo {
+  position: relative;
+  width: 74px; height: 74px; aspect-ratio: 1 / 1;
+  border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--hud-speedo-bg);
+  border: 2px solid var(--hud-accent);
+  box-shadow: 0 0 14px var(--hud-accent-soft), inset 0 0 0 4px rgba(255, 107, 0, .08);
+}
+.nav-speedo-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(135deg); overflow: visible; }
+.nav-speedo-track { fill: none; stroke: var(--hud-speedo-track); stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 150.8 201; }
+.nav-speedo-arc { fill: none; stroke: var(--hud-accent); stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 150.8 201; stroke-dashoffset: 150.8; transition: stroke-dashoffset .4s ease; filter: drop-shadow(0 0 3px var(--hud-accent)); }
+.nav-speedo-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #fff; text-shadow: var(--hud-shadow); }
+.nav-speedo-center strong { font-size: 26px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.nav-speedo-center small { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; opacity: .75; margin-top: 2px; }
+
+/* Центральный блок — зелёная высота */
+.nav-tele-mid {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 0; color: var(--hud-text); text-shadow: var(--hud-shadow);
+}
+.nav-tele-ico { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+.nav-tele-mid .nav-tele-ico { width: 20px; height: 20px; color: var(--hud-green); opacity: 1; margin-bottom: 1px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+.nav-tele-main { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.nav-tele-main strong { font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.nav-tele-main small { font-size: 12px; font-weight: 700; opacity: .9; }
+.nav-tele-sub { font-size: 11px; font-weight: 700; color: var(--hud-sub); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
+.nav-tele-timer { margin-top: 2px; line-height: 1; }
+.nav-tele-timer strong { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .9; letter-spacing: .02em; }
+
+/* Правая карточка дистанции — мини-блок */
+.nav-dist-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-width: 84px; padding: 8px 12px; border-radius: 14px;
+  background: var(--hud-card-bg); border: 1px solid var(--hud-card-border);
+  color: var(--hud-text); text-shadow: var(--hud-shadow);
+}
+.nav-dist-card .nav-dist-ico { width: 18px; height: 18px; margin-bottom: 2px; opacity: 1; color: var(--hud-text); filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+.nav-dist-main { display: flex; flex-direction: column; align-items: center; line-height: 1.02; min-width: 0; }
+.nav-dist-big { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.nav-dist-big strong { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nav-dist-big span { font-size: 11px; font-weight: 700; opacity: .9; }
+.nav-dist-main small { font-size: 11px; font-weight: 700; color: var(--hud-sub); margin-top: 2px; white-space: nowrap; }
+
+/* Разделитель со шевроном и квадратной кнопкой закрытия */
+.nav-hud-bar { position: relative; height: 30px; display: flex; align-items: center; justify-content: center; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: 1px; }
+.nav-hud-grip { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.nav-hud-grip svg { width: 26px; height: 15px; color: rgba(255, 255, 255, .85); filter: drop-shadow(0 1px 3px rgba(0,0,0,.55)); }
+.nav-hud-grip.hidden { display: none !important; }
+
+/* Кнопки управления */
+.nav-hud-controls { display: flex; align-items: stretch; gap: 10px; }
+.nav-act {
+  flex: 1 1 0; min-width: 0; height: 46px;
+  border-radius: 14px; border: 1.5px solid transparent;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 10px; cursor: pointer; color: var(--hud-text);
+}
+.nav-act:active { transform: translateY(1px); filter: brightness(1.08); }
+.nav-act-ico { display: inline-block; flex: 0 0 auto; }
+.nav-act-pause .nav-act-ico { width: 12px; height: 15px; background: linear-gradient(90deg, currentColor 0 36%, transparent 36% 64%, currentColor 64% 100%); }
+.nav-act-start .nav-act-ico, .nav-act-resume .nav-act-ico { width: 0; height: 0; border-left: 12px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-radius: 2px; }
+.nav-act-stop .nav-act-ico { width: 13px; height: 13px; background: currentColor; border-radius: 2px; }
+.nav-act-start, .nav-act-stop { background: var(--hud-primary-bg); border-color: var(--hud-primary-border); color: var(--hud-primary-text); box-shadow: var(--hud-primary-glow); }
+.nav-act-pause, .nav-act-resume { background: var(--hud-btn-bg); border: 1.5px solid var(--hud-btn-border); color: var(--hud-text); }
+#navBtnResume { font-size: 12px; padding: 0 6px; gap: 6px; }
+.nav-act-close {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 32px; height: 32px;
+  border-radius: 10px; border: 1px solid var(--hud-close-border);
+  background: var(--hud-close-bg); color: var(--hud-text);
+  font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.nav-act-close:active { transform: translateY(-50%) scale(.95); }
+/* Водяной знак атрибуции MapLibre прячем в навигаторе, чтобы не торчал из-под кнопок */
 .map-wrap.nav-active .maplibregl-ctrl-bottom-right, .map-wrap.nav-active .maplibregl-ctrl-attrib, .nav-active .maplibregl-ctrl-attrib { display:none !important; }
-/* Верхний парящий виджет манёвра */
-.nav-maneuver { position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top, 28px) + 58px); z-index:10006; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:18px; backdrop-filter:blur(10px); max-width:calc(100vw - 110px); }
+
+/* Верхний парящий виджет манёвра — то же тёмное стекло + оранжевый акцент */
+.nav-maneuver { position:absolute; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top, 28px) + 58px); z-index:10006; display:flex; align-items:center; gap:12px; padding:8px 14px; border-radius:18px; max-width:calc(100vw - 110px); background:rgba(15,23,34,0.88); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); color:#F5F8FC; border:1px solid rgba(255,255,255,0.12); box-shadow:0 10px 30px rgba(0,0,0,0.45); }
 .nav-maneuver.hidden { display:none !important; }
 .nav-maneuver-arrow { width:32px; height:32px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:#fff; }
 .nav-maneuver-arrow svg { width:32px; height:32px; }
 .nav-maneuver-text { display:flex; flex-direction:column; line-height:1.05; min-width:0; }
 .nav-maneuver-dist { font-size:24px; font-weight:800; }
 .nav-maneuver-label { font-size:12px; font-weight:700; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:210px; }
-/* Базовые (тёмная «Тактика» по умолчанию) — центр прозрачный, фон только у карточек/кнопок */
-.nav-float-hud .nav-dist-card, .nav-float-hud .nav-act, .nav-float-hud .nav-act-close, .nav-maneuver { background:rgba(24,26,23,0.88); color:#EAE8E1; border:1px solid rgba(107,123,58,0.45); }
-.nav-float-hud .nav-act-start, .nav-float-hud .nav-act-stop { background:#D96B27; color:#fff; border-color:#D96B27; }
-.nav-float-hud .nav-act-pause, .nav-float-hud .nav-act-resume { background:rgba(30,32,28,0.9); color:#EAE8E1; border:1px solid rgba(107,123,58,0.45); }
-.nav-float-hud .nav-speedo-arc { stroke:#E8A33D; }
-/* «Тактика» */
-:root[data-theme="tactical"] .nav-float-hud .nav-dist-card, :root[data-theme="tactical"] .nav-float-hud .nav-act, :root[data-theme="tactical"] .nav-float-hud .nav-act-close, :root[data-theme="tactical"] .nav-maneuver { background:rgba(24,26,23,0.88); color:#EAE8E1; border-color:rgba(107,123,58,0.45); }
-:root[data-theme="tactical"] .nav-float-hud .nav-speedo-arc { stroke:#E8A33D; }
-:root[data-theme="tactical"] .nav-float-hud .nav-act-stop, :root[data-theme="tactical"] .nav-float-hud .nav-act-start { background:#D96B27; color:#fff; border-color:#D96B27; }
-/* «Эндуро Оранж» */
-:root[data-theme="enduro-orange"] .nav-float-hud .nav-dist-card, :root[data-theme="enduro-orange"] .nav-float-hud .nav-act, :root[data-theme="enduro-orange"] .nav-float-hud .nav-act-close, :root[data-theme="enduro-orange"] .nav-maneuver { background:rgba(16,16,16,0.90); color:#F5F5F6; border-color:rgba(232,93,4,0.5); }
-:root[data-theme="enduro-orange"] .nav-float-hud .nav-speedo-arc { stroke:#E85D04; }
-:root[data-theme="enduro-orange"] .nav-float-hud .nav-act-start, :root[data-theme="enduro-orange"] .nav-float-hud .nav-act-stop { background:#E85D04; color:#fff; border-color:#E85D04; }
-:root[data-theme="enduro-orange"] .nav-float-hud .nav-act-pause, :root[data-theme="enduro-orange"] .nav-float-hud .nav-act-resume { background:rgba(38,38,40,0.92); color:#F5F5F6; border-color:rgba(232,93,4,0.5); }
-/* «Полевой день» (светлая) */
-:root[data-theme="field-day"] .nav-float-hud .nav-dist-card, :root[data-theme="field-day"] .nav-float-hud .nav-act, :root[data-theme="field-day"] .nav-float-hud .nav-act-close, :root[data-theme="field-day"] .nav-maneuver { background:rgba(250,248,243,0.88); color:#1C1C1A; border-color:rgba(120,120,110,0.35); }
-:root[data-theme="field-day"] .nav-tele-mid { color:#1C1C1A; text-shadow:none; border-left-color:rgba(120,120,110,.4); border-right-color:rgba(120,120,110,.4); }
-:root[data-theme="field-day"] .nav-float-hud .nav-speedo-arc { stroke:#6B7B3A; }
-:root[data-theme="field-day"] .nav-float-hud .nav-speedo-track { stroke:rgba(120,120,110,.3); }
-:root[data-theme="field-day"] .nav-float-hud .nav-speedo-center { color:#1C1C1A; text-shadow:none; }
-:root[data-theme="field-day"] .nav-float-hud .nav-act-start, :root[data-theme="field-day"] .nav-float-hud .nav-act-stop { background:#D96B27; color:#fff; border-color:#D96B27; }
-:root[data-theme="field-day"] .nav-float-hud .nav-act-pause, :root[data-theme="field-day"] .nav-float-hud .nav-act-resume { background:rgba(240,238,232,0.92); color:#1C1C1A; border-color:rgba(120,120,110,0.35); }
-:root[data-theme="field-day"] .nav-maneuver-arrow { color:#1C1C1A; }
-/* Альбомная ориентация — одна компактная нижняя линия */
+
+/* Альбомная ориентация — компактная нижняя линия (то же стекло) */
 @media (orientation: landscape) {
-  .nav-float-hud { left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 6px) + 8px); flex-direction:row; align-items:center; gap:10px; }
-  .nav-hud-telemetry { flex:1 1 auto; }
-  .nav-speedo { width:68px; height:68px; min-width:68px; }
-  .nav-speedo-svg { width:68px; height:68px; }
-  .nav-hud-controls { flex:0 0 auto; }
-  .nav-act { height:44px; padding:0 14px; font-size:13px; }
-  .nav-act-close { width:44px; height:44px; min-width:44px; }
-  .nav-maneuver { top:calc(env(safe-area-inset-top, 12px) + 54px); }
+  .map-wrap.nav-active::after { height: 150px; }
+  .nav-float-hud { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom, 6px) + 6px); flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px; }
+  .nav-hud-telemetry { order: 1; flex: 1 1 auto; min-width: 0; gap: 10px; }
+  .nav-hud-controls { order: 2; flex: 0 0 auto; gap: 8px; }
+  .nav-hud-bar { order: 3; position: static; height: auto; margin: 0; border-top: none; }
+  .nav-speedo { width: 62px; height: 62px; }
+  .nav-speedo-center strong { font-size: 22px; }
+  .nav-speedo-center small { font-size: 8px; margin-top: 2px; }
+  .nav-tele-mid { gap: 0; }
+  .nav-tele-mid .nav-tele-ico { width: 15px; height: 15px; margin-bottom: 0; }
+  .nav-tele-main strong { font-size: 17px; }
+  .nav-tele-main small { font-size: 10px; }
+  .nav-tele-sub { font-size: 9px; margin-top: 0; }
+  .nav-tele-timer { margin-top: 1px; }
+  .nav-tele-timer strong { font-size: 9px; }
+  .nav-dist-card { min-width: 80px; padding: 6px 10px; border-radius: 14px; }
+  .nav-dist-card .nav-dist-ico { width: 16px; height: 16px; margin-bottom: 1px; }
+  .nav-dist-big strong { font-size: 17px; }
+  .nav-dist-big span { font-size: 10px; }
+  .nav-dist-main small { font-size: 9px; margin-top: 1px; }
+  .nav-hud-grip { display: none; }
+  .nav-act, #navBtnResume { flex: 0 0 auto; height: 42px; padding: 0 16px; font-size: 12px; border-radius: 13px; gap: 7px; }
+  .nav-act-close { position: static; transform: none; width: 42px; min-width: 42px; height: 42px; font-size: 16px; border-radius: 13px; }
+  .nav-act-close:active { transform: translateY(1px); }
+  .nav-maneuver { top: calc(env(safe-area-inset-top, 12px) + 54px); }
 }

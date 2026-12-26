@@ -138,12 +138,12 @@ public class AndroidBridge {
         try {
             JSONObject o = new JSONObject();
             o.put("name", "EnduroLog");
-            o.put("version", "1.2.1-beta");
+            o.put("version", "1.2.2-beta");
             o.put("formatVersion", "1.2");
             o.put("dbVersion", DBHelper.DB_VERSION);
             o.put("today", today());
             return o.toString();
-        } catch (Exception e) { return "{\"name\":\"EnduroLog\",\"version\":\"1.2.1-beta\"}"; }
+        } catch (Exception e) { return "{\"name\":\"EnduroLog\",\"version\":\"1.2.2-beta\"}"; }
     }
 
     @JavascriptInterface
@@ -684,7 +684,7 @@ public class AndroidBridge {
         try {
             JSONObject root = new JSONObject();
             root.put("format_version", "1.2");
-            root.put("app_version", "1.2.1-beta");
+            root.put("app_version", "1.2.2-beta");
             root.put("exported_at", nowIso());
             JSONObject data = new JSONObject();
             data.put("motorcycles", getMotorcyclesArray());
@@ -737,7 +737,7 @@ public class AndroidBridge {
 
             JSONObject meta = new JSONObject();
             meta.put("format_version", "1.2");
-            meta.put("app_version", "1.2.1-beta");
+            meta.put("app_version", "1.2.2-beta");
             meta.put("exported_at", nowIso());
             ZipEntry me = new ZipEntry("backup_meta.json");
             zos.putNextEntry(me);
@@ -1992,7 +1992,7 @@ public class AndroidBridge {
             c = (HttpURLConnection) new URL(tileUrl).openConnection();
             c.setConnectTimeout(5000);
             c.setReadTimeout(5000);
-            c.setRequestProperty("User-Agent", "EnduroLog/1.2.1-beta (ru.endurolog.app; offline-cache)");
+            c.setRequestProperty("User-Agent", "EnduroLog/1.2.2-beta (ru.endurolog.app; offline-cache)");
             c.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8");
             c.setRequestProperty("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8");
             if (host != null && (host.contains("yandex.net") || host.contains("yandex.ru"))) {

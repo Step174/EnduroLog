@@ -2049,9 +2049,48 @@
     tactical:  { line:'#FF7A00', casing:'#141613', flow:'#FFE0B0', arrowBody:'#EAE8E1', arrowCasing:'#141613', text:'#F2EFE6', textHalo:'#141613' },
     satellite: { line:'#0091FF', casing:'#0A2740', flow:'#ffffff', arrowBody:'#ffffff', arrowCasing:'#0A2740', text:'#ffffff', textHalo:'#0A2740' }
   };
-  function activeRoutePalette() {
-    if (state.activeBaseLayer === 'enduroVector') return ROUTE_PALETTES[state.mapVisualStyle || 'garmin'] || ROUTE_PALETTES.satellite;
-    return ROUTE_PALETTES.satellite;
+  function activeRoutePaletteKey() {
+    if (state.activeBaseLayer === 'enduroVector') {
+      const k = state.mapVisualStyle || 'garmin';
+      return ROUTE_PALETTES[k] ? k : 'satellite';
+    }
+    return 'satellite';
+  }
+  function activeRoutePalette() { return ROUTE_PALETTES[activeRoutePaletteKey()] || ROUTE_PALETTES.satellite; }
+  // Растровая Canvas-иконка стрелки поворота (@2x, при icon-size:1 ~24 px по ширине).
+  // Указывает вверх (север); icon-rotate + rotation-alignment:'map' доворачивают её по азимуту.
+  function turnArrowIconData(fill, stroke) {
+    const S = 64;
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return null;
+    const cx = 32, tipY = 5, wingY = 57, notchY = 45, halfW = 22;
+    ctx.beginPath();
+    ctx.moveTo(cx, tipY);
+    ctx.lineTo(cx + halfW, wingY);
+    ctx.lineTo(cx, notchY);
+    ctx.lineTo(cx - halfW, wingY);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+    return ctx.getImageData(0, 0, S, S);
+  }
+  function ensureTurnArrowIcons(map) {
+    if (!map) return;
+    try {
+      Object.keys(ROUTE_PALETTES).forEach(key => {
+        const id = 'turn-arrow-' + key;
+        if (map.hasImage && map.hasImage(id)) return;
+        const pal = ROUTE_PALETTES[key];
+        const data = turnArrowIconData(pal.arrowBody, pal.arrowCasing);
+        if (data) map.addImage(id, data, { pixelRatio: 2 });
+      });
+    } catch (e) { try { console.warn('turn-arrow icon', e); } catch {} }
   }
   function applyRoutePalette() {
     const map = state.trackMap; if (!map) return;
@@ -2060,10 +2099,8 @@
       if (map.getLayer('route-line-casing')) { map.setPaintProperty('route-line-casing','line-color',pal.casing); map.setPaintProperty('route-line-casing','line-width',9); }
       if (map.getLayer('route-line-main')) { map.setPaintProperty('route-line-main','line-color',pal.line); map.setPaintProperty('route-line-main','line-width',5.5); }
       if (map.getLayer('route-flow')) { map.setPaintProperty('route-flow','line-color',pal.flow); }
-      if (map.getLayer('turn-arrow-casing')) { map.setPaintProperty('turn-arrow-casing','line-color',pal.arrowCasing); }
-      if (map.getLayer('turn-arrow-body')) { map.setPaintProperty('turn-arrow-body','line-color',pal.arrowBody); }
-      if (map.getLayer('turn-arrow-head-fill')) { map.setPaintProperty('turn-arrow-head-fill','fill-color',pal.arrowBody); }
-      if (map.getLayer('turn-arrow-head-line')) { map.setPaintProperty('turn-arrow-head-line','line-color',pal.arrowCasing); }
+      ensureTurnArrowIcons(map);
+      if (map.getLayer('turn-arrow-symbol')) { map.setLayoutProperty('turn-arrow-symbol','icon-image','turn-arrow-' + activeRoutePaletteKey()); }
       if (map.getLayer('route-hud-label')) { map.setPaintProperty('route-hud-label','text-color',pal.text); map.setPaintProperty('route-hud-label','text-halo-color',pal.textHalo); }
     } catch {}
   }
@@ -2076,32 +2113,50 @@
   function hideArrow() {
     const map = state.trackMap; if (!map) return;
     try { if (map.getSource('turn-arrow')) map.getSource('turn-arrow').setData({ type:'FeatureCollection', features: [] }); } catch {}
-    try { if (map.getSource('turn-arrow-head')) map.getSource('turn-arrow-head').setData({ type:'FeatureCollection', features: [] }); } catch {}
+  }
+  // Точка на полилинии через distM метров от вершины i (строго по ходу маршрута).
+  function pointAlongPolyline(coords, i, distM) {
+    let rem = Math.max(0, distM);
+    for (let k = i; k < coords.length - 1; k++) {
+      const a = coords[k], b = coords[k + 1];
+      const seg = geoDistM(a[1], a[0], b[1], b[0]);
+      if (!(seg > 0)) continue;
+      if (seg >= rem) {
+        const t = rem / seg;
+        return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      }
+      rem -= seg;
+    }
+    const last = coords[coords.length - 1];
+    return [last[0], last[1]];
   }
   function updateTurnArrow(nav) {
     const map = state.trackMap; if (!map) return;
     if (!nav || !nav.arrowCoords || nav.nextTurnIndex == null || !nav.arrowCoords[nav.nextTurnIndex]) { hideArrow(); return; }
     const coords = nav.arrowCoords, i = nav.nextTurnIndex;
-    let zoom = 14; try { zoom = map.getZoom(); } catch {}
-    const lat = coords[i][1];
-    // Метров на пиксель на текущем зуме — чтобы стрелка была одинаковой на экране при любом масштабе.
-    const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, zoom);
-    const walkM = Math.max(15, 40 * mpp); // «крылья» белого изгиба ~40px на экране при любом зуме
-    let bi = i, acc = 0; while (bi > 0 && acc < walkM) { acc += geoDistM(coords[bi-1][1], coords[bi-1][0], coords[bi][1], coords[bi][0]); bi--; }
-    acc = 0; let ai = i; while (ai < coords.length-1 && acc < walkM) { acc += geoDistM(coords[ai][1], coords[ai][0], coords[ai+1][1], coords[ai+1][0]); ai++; }
-    if (ai - bi < 1) ai = Math.min(coords.length-1, bi+1);
-    const seg = coords.slice(bi, ai+1).map(p => dispCoord(p[0], p[1]));
-    const end = coords[ai], prev = coords[Math.max(0, ai-1)];
-    const brg = geoBearing(prev[1], prev[0], end[1], end[0]);
-    // Треугольный наконечник (GeoJSON Polygon) постоянного ЭКРАННОГО размера ~16px, без спрайтов/глифов.
-    const L = Math.max(9, 16 * mpp);   // длина наконечника
-    const W = Math.max(5, 9.5 * mpp);  // полуширина основания
-    const tip = destPoint(end[0], end[1], brg, L);
-    const baseL = destPoint(end[0], end[1], brg + 90, W);
-    const baseR = destPoint(end[0], end[1], brg - 90, W);
-    const ring = [baseL, tip, baseR, baseL].map(p => dispCoord(p[0], p[1]));
-    try { if (map.getSource('turn-arrow')) map.getSource('turn-arrow').setData({ type:'Feature', geometry:{ type:'LineString', coordinates: seg } }); } catch {}
-    try { if (map.getSource('turn-arrow-head')) map.getSource('turn-arrow-head').setData({ type:'Feature', geometry:{ type:'Polygon', coordinates:[ ring ] } }); } catch {}
+    if (i < 0 || i >= coords.length) { hideArrow(); return; }
+    const v = coords[i];
+    // Азимут строго по ИСХОДЯЩЕМУ сегменту после вершины поворота:
+    // берём точку в ~15 м дальше по маршруту, чтобы мелкие изломы GPS-трека не сбивали угол.
+    let brg = null;
+    if (i < coords.length - 1) {
+      const ahead = pointAlongPolyline(coords, i, 15);
+      if (geoDistM(v[1], v[0], ahead[1], ahead[0]) >= 1) brg = geoBearing(v[1], v[0], ahead[1], ahead[0]);
+      else brg = geoBearing(v[1], v[0], coords[i + 1][1], coords[i + 1][0]);
+    }
+    if (brg == null) {
+      // Конечная точка маршрута: ориентируем стрелку по направлению подхода.
+      if (i > 0) { const prev = coords[i - 1]; brg = geoBearing(prev[1], prev[0], v[1], v[0]); }
+      else brg = 0;
+    }
+    if (!map.getSource('turn-arrow') || !map.getLayer('turn-arrow-symbol')) return;
+    try {
+      map.getSource('turn-arrow').setData({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: dispCoord(v[0], v[1]) },
+        properties: { rotate: brg }
+      });
+    } catch {}
   }
   let _flowRaf = null, _flowOff = 0;
   function startRouteFlow() {
@@ -2121,10 +2176,11 @@
   function setSpeedoArc(kmh) {
     const arc = $('navSpeedoArc'); if (!arc) return;
     const C = 2 * Math.PI * 32;
+    const S = C * 0.75; // шкала 270°, разрыв внизу
     const f = Math.max(0, Math.min(1, (Number(kmh) || 0) / 100));
     try {
-      arc.style.strokeDasharray = C.toFixed(1);
-      arc.style.strokeDashoffset = (C * (1 - f)).toFixed(1);
+      arc.style.strokeDasharray = S.toFixed(1) + ' ' + C.toFixed(1);
+      arc.style.strokeDashoffset = (S * (1 - f)).toFixed(1);
     } catch {}
   }
   // Векторная стрелка манёвра для верхнего виджета.
@@ -2466,13 +2522,22 @@
           map.addLayer({ id:'route-line-main', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#D91A9C','line-width':5.5,'line-opacity':1} });
           // Бегущий световой поток вдоль маршрута (направление движения).
           map.addLayer({ id:'route-flow', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':5.5,'line-opacity':0.55,'line-dasharray':[0.6,10],'line-dashoffset':0} });
-          // Геометрическая стрелка ближайшего поворота (по реальному изгибу маршрута).
+          // Стрелка ближайшего поворота — MapLibre symbol с Canvas-иконкой фиксированного экранного размера.
+          ensureTurnArrowIcons(map);
           map.addSource('turn-arrow', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
-          map.addLayer({ id:'turn-arrow-casing', type:'line', source:'turn-arrow', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#141008','line-width':11,'line-opacity':0.95} });
-          map.addLayer({ id:'turn-arrow-body', type:'line', source:'turn-arrow', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':7,'line-opacity':1} });
-          map.addSource('turn-arrow-head', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
-          map.addLayer({ id:'turn-arrow-head-fill', type:'fill', source:'turn-arrow-head', paint:{'fill-color':'#ffffff','fill-opacity':1} });
-          map.addLayer({ id:'turn-arrow-head-line', type:'line', source:'turn-arrow-head', layout:{'line-join':'round'}, paint:{'line-color':'#141613','line-width':2.5} });
+          map.addLayer({
+            id:'turn-arrow-symbol', type:'symbol', source:'turn-arrow',
+            layout:{
+              'icon-image':'turn-arrow-' + activeRoutePaletteKey(),
+              'icon-size':1,
+              'icon-allow-overlap':true,
+              'icon-ignore-placement':true,
+              'icon-pitch-alignment':'map',
+              'icon-rotation-alignment':'map',
+              'icon-rotate':['get','rotate'],
+              'icon-anchor':'center'
+            }
+          });
           // HUD-число расстояния до манёвра (symbol с плотной обводкой).
           map.addSource('route-hud', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
           map.addLayer({ id:'route-hud-label', type:'symbol', source:'route-hud',
