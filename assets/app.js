@@ -120,7 +120,7 @@
   const qa = (sel, el=document) => Array.from(el.querySelectorAll(sel));
   const onClick = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   const on = (id, ev, fn, opts) => { const el = $(id); if (el) el.addEventListener(ev, fn, opts); };
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmtNum = (v, digits=1) => { const n = Number(v); if (!Number.isFinite(n)) return digits ? '0.0' : '0'; return n.toLocaleString('ru-RU', {minimumFractionDigits:digits, maximumFractionDigits:digits}); };
   const fmtKm = (v) => { const n = Number(v); if (!Number.isFinite(n)) return '0'; return n.toLocaleString('ru-RU', {maximumFractionDigits:1}); };
   const today = () => { try { return JSON.parse(bridge.getAppInfo()).today; } catch { return new Date().toISOString().slice(0,10); } };
@@ -354,19 +354,19 @@
         <div class="ble-live-badge ${engineOn ? 'on' : 'off'}">${engineOn ? '● МОТОР РАБОТАЕТ' : '○ ЗАГЛУШЕН'}</div>
       </div>
       <div class="ble-live-rpm">
-        <span class="ble-live-rpm-value">${esc(rpmText)}</span>
+        <span class="ble-live-rpm-value">${escHtml(rpmText)}</span>
         <span class="ble-live-rpm-unit">ОБ/МИН</span>
       </div>
       <div class="ble-live-grid">
         <div class="ble-live-metric">
           <div class="ble-live-label">НАРАБОТКА</div>
-          <div class="ble-live-value">${esc(hoursExact)} Ч</div>
-          <div class="ble-live-sub">${esc(clock)}</div>
+          <div class="ble-live-value">${escHtml(hoursExact)} Ч</div>
+          <div class="ble-live-sub">${escHtml(clock)}</div>
         </div>
         <div class="ble-live-metric">
           <div class="ble-live-label">БАТАРЕЯ / СВЯЗЬ</div>
-          <div class="ble-live-value">${esc(batt)}</div>
-          <div class="ble-live-sub">${esc(mac)}${hasLive ? ' • LIVE' : ''}</div>
+          <div class="ble-live-value">${escHtml(batt)}</div>
+          <div class="ble-live-sub">${escHtml(mac)}${hasLive ? ' • LIVE' : ''}</div>
         </div>
       </div>
       <div class="ble-live-note">${hasLive ? 'Пакеты читаются в реальном времени (30 сек).' : 'Ожидание пакета от датчика… Запустите датчик/двигатель и держите окно открытым.'}</div>
@@ -387,11 +387,11 @@
       const res = JSON.parse((bridge.startBleLiveRead ? bridge.startBleLiveRead(motoId, 30) : bridge.startBleScan(10)) || '{}');
       if (!res.ok && res.error) {
         const line = $('bleStatusLine');
-        if (line) { line.textContent = res.error; line.style.color = 'var(--danger, #c33)'; }
+        if (line) { line.textContent = res.error; line.classList.add('is-error'); }
       }
     } catch (e) {
       const line = $('bleStatusLine');
-      if (line) { line.textContent = 'Ошибка запуска BLE-чтения: ' + e; line.style.color = 'var(--danger, #c33)'; }
+      if (line) { line.textContent = 'Ошибка запуска BLE-чтения: ' + e; line.classList.add('is-error'); }
     }
     // Poll UI every 800ms while modal is open / until 30s elapsed.
     state._bleLivePollTimer = setInterval(() => {
@@ -410,12 +410,12 @@
     const box = $('bleFoundList');
     if (!box) return;
     if (!devices || !devices.length) {
-      box.innerHTML = '<div class="muted" style="padding:8px 0;">Пока ничего не найдено. Нажмите «НАЙТИ ДАТЧИК» и держите окно открытым.</div>';
+      box.innerHTML = '<div class="muted pad-y-sm">Пока ничего не найдено. Нажмите «НАЙТИ ДАТЧИК» и держите окно открытым.</div>';
       return;
     }
     box.innerHTML = devices.map(d => {
-      const name = esc(d.name || 'EnduroLog-HM');
-      const mac = esc(d.mac || '');
+      const name = escHtml(d.name || 'EnduroLog-HM');
+      const mac = escHtml(d.mac || '');
       const hrs = (d.hours !== undefined && d.hours !== null) ? Number(d.hours).toFixed(1) : '—';
       const bat = (d.batteryPercent !== undefined && d.batteryPercent !== null) ? (Number(d.batteryPercent) + '%') : '—';
       const rpm = (d.currentRpm !== undefined && d.currentRpm !== null) ? Math.max(0, Number(d.currentRpm) || 0) : null;
@@ -424,16 +424,16 @@
       const clock = totalSeconds !== null ? fmtBleClock(totalSeconds) : null;
       const rpmText = rpm === null ? '----' : String(Math.round(rpm)).padStart(4, '0');
       return `
-        <div class="item" style="margin-bottom:8px;">
+        <div class="item mb-3">
           <div class="body">
             <div class="title">${name}</div>
             <div class="sub">MAC: ${mac}</div>
-            <div class="meta" style="flex-wrap:wrap;gap:6px;">
-              <span class="ble-live-badge ${engineOn ? 'on' : 'off'}" style="font-size:10px;padding:3px 7px;">${engineOn ? '● МОТОР РАБОТАЕТ' : '○ ЗАГЛУШЕН'}</span>
-              <span class="badge accent">${esc(rpmText)} ОБ/МИН</span>
+            <div class="meta row-wrap">
+              <span class="ble-live-badge badge-compact ${engineOn ? 'on' : 'off'}">${engineOn ? '● МОТОР РАБОТАЕТ' : '○ ЗАГЛУШЕН'}</span>
+              <span class="badge accent">${escHtml(rpmText)} ОБ/МИН</span>
             </div>
-            <div class="sub" style="margin-top:6px;">МОТОЧАСЫ: <b style="color:var(--text)">${hrs} Ч</b>${clock ? ` <span class="muted">(${esc(clock)})</span>` : ''}</div>
-            <div class="sub">БАТАРЕЯ: <b style="color:var(--text)">${esc(String(bat))}</b></div>
+            <div class="sub mt-2">МОТОЧАСЫ: <b class="txt-strong">${hrs} Ч</b>${clock ? ` <span class="muted">(${escHtml(clock)})</span>` : ''}</div>
+            <div class="sub">БАТАРЕЯ: <b class="txt-strong">${escHtml(String(bat))}</b></div>
           </div>
           <div class="actions">
             <button class="btn btn-primary small-btn" data-ble-bind="${mac}">ПРИВЯЗАТЬ</button>
@@ -467,7 +467,7 @@
       if (status.scanning) parts.push(status.mode === 'live' ? 'LIVE-ЧТЕНИЕ (30 СЕК)...' : 'СКАНИРОВАНИЕ...');
       if (status.lastError) parts.push('ОШИБКА: ' + status.lastError);
       statusLine.textContent = parts.join(' • ');
-      statusLine.style.color = status.lastError ? 'var(--danger, #c33)' : '';
+      statusLine.classList.toggle('is-error', !!status.lastError);
     }
     const scanBtn = $('btnBleScanNow');
     if (scanBtn) {
@@ -486,7 +486,7 @@
       const batt = (moto.ble_battery === null || moto.ble_battery === undefined) ? '—' : (moto.ble_battery + '%');
       const sync = moto.ble_last_sync || 'ещё не было';
       syncInfo.innerHTML = mac
-        ? `MAC: <b>${esc(mac)}</b><br>ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ: <b>${esc(sync)}</b><br>БАТАРЕЯ (ПОСЛ. ПАКЕТ): <b>${esc(String(batt))}</b>`
+        ? `MAC: <b>${escHtml(mac)}</b><br>ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ: <b>${escHtml(sync)}</b><br>БАТАРЕЯ (ПОСЛ. ПАКЕТ): <b>${escHtml(String(batt))}</b>`
         : 'Датчик не привязан. Держите окно открытым — при появлении пакета увидите RPM и секунды вживую, затем нажмите «ПРИВЯЗАТЬ».';
     }
   }
@@ -527,7 +527,7 @@
         }
         if (ev.type === 'error' && ev.message) {
           const statusLine = $('bleStatusLine');
-          if (statusLine) { statusLine.textContent = 'ОШИБКА: ' + ev.message; statusLine.style.color = 'var(--danger, #c33)'; }
+          if (statusLine) { statusLine.textContent = 'ОШИБКА: ' + ev.message; statusLine.classList.add('is-error'); }
         }
       }
     } catch {}
@@ -537,7 +537,7 @@
     try {
       const t = document.createElement('div');
       t.textContent = msg;
-      t.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:6px;z-index:9999;font-size:12px;opacity:.95;max-width:90vw;text-align:center;';
+      t.className = 'toast';
       document.body.appendChild(t);
       setTimeout(()=>{ t.remove(); }, 2200);
     } catch { try { alert(msg); } catch {} }
@@ -554,22 +554,22 @@
 
     openModal('BLE-ДАТЧИК МОТОЧАСОВ', `
       <div class="field-wrap">
-        <div class="muted" style="margin-bottom:10px;">ЭКОНОМНЫЙ РЕЖИМ: СКАНИРОВАНИЕ ТОЛЬКО ПО КНОПКЕ (10 СЕК) ИЛИ ПРИ ОТКРЫТИИ ПРИЛОЖЕНИЯ ДЛЯ ПРИВЯЗАННОГО ДАТЧИКА (5 СЕК). В ФОНЕ СКАН НЕ РАБОТАЕТ.</div>
+        <div class="muted mb-4">ЭКОНОМНЫЙ РЕЖИМ: СКАНИРОВАНИЕ ТОЛЬКО ПО КНОПКЕ (10 СЕК) ИЛИ ПРИ ОТКРЫТИИ ПРИЛОЖЕНИЯ ДЛЯ ПРИВЯЗАННОГО ДАТЧИКА (5 СЕК). В ФОНЕ СКАН НЕ РАБОТАЕТ.</div>
       </div>
       <div class="field-wrap"><label>СТАТУС</label>
-        <div class="input" id="bleSyncInfo" style="min-height:auto;line-height:1.6">${bound
-          ? `MAC: <b>${esc(mac)}</b><br>BAT: <b>${esc(String(batt))}</b><br>ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ: <b>${esc(sync)}</b>`
+        <div class="input input-auto" id="bleSyncInfo">${bound
+          ? `MAC: <b>${escHtml(mac)}</b><br>BAT: <b>${escHtml(String(batt))}</b><br>ПОСЛЕДНЯЯ СИНХРОНИЗАЦИЯ: <b>${escHtml(sync)}</b>`
           : 'Датчик не привязан. Запустите поиск, выберите EnduroLog-HM и нажмите «ПРИВЯЗАТЬ».'}</div>
       </div>
       <div class="field-wrap">
-        <div id="bleStatusLine" class="muted" style="font-size:12px;margin-bottom:8px;">${status.enabled ? 'BLUETOOTH: ВКЛ' : 'BLUETOOTH: ВЫКЛ / НЕДОСТУПЕН'}${status.scanning ? ' • СКАНИРОВАНИЕ...' : ''}${status.lastError ? ' • ' + esc(status.lastError) : ''}</div>
+        <div id="bleStatusLine" class="muted fs-note mb-3">${status.enabled ? 'BLUETOOTH: ВКЛ' : 'BLUETOOTH: ВЫКЛ / НЕДОСТУПЕН'}${status.scanning ? ' • СКАНИРОВАНИЕ...' : ''}${status.lastError ? ' • ' + escHtml(status.lastError) : ''}</div>
         <button class="btn btn-primary btn-block" id="btnBleScanNow" type="button">${bound ? 'СИНХРОНИЗИРОВАТЬ СЕЙЧАС' : 'НАЙТИ ДАТЧИК (10 СЕК)'}</button>
       </div>
       <div class="field-wrap"><label>НАЙДЕННЫЕ ДАТЧИКИ (EnduroLog-HM)</label>
-        <div id="bleFoundList" style="max-height:240px;overflow:auto;"></div>
+        <div id="bleFoundList" class="ble-scan-list"></div>
       </div>
-      <div class="field-wrap"><label>MAC ВРУЧНУЮ (ТЕСТ/РЕЗЕРВ)</label><input class="input" id="bleMacInput" placeholder="НАПР. AA:BB:CC:DD:EE:FF" value="${esc(mac)}"></div>
-      <div class="muted" style="font-size:12px">Для Android 10–11 требуется геолокация (системное разрешение) для BLE-сканирования. Данные геопозиции приложение не использует.</div>
+      <div class="field-wrap"><label>MAC ВРУЧНУЮ (ТЕСТ/РЕЗЕРВ)</label><input class="input" id="bleMacInput" placeholder="НАПР. AA:BB:CC:DD:EE:FF" value="${escHtml(mac)}"></div>
+      <div class="muted fs-note">Для Android 10–11 требуется геолокация (системное разрешение) для BLE-сканирования. Данные геопозиции приложение не использует.</div>
     `, [
       {label:'ЗАКРЫТЬ', class:'btn btn-ghost', onClick: () => { try { bridge.stopBleScan && bridge.stopBleScan(); } catch {} closeModal(); }},
       {label:'ОТВЯЗАТЬ', class:'btn btn-danger-ghost', onClick: () => {
@@ -601,7 +601,7 @@
         }
         if (!res.ok) {
           const line = $('bleStatusLine');
-          if (line) { line.textContent = (res.error || 'Ошибка BLE-сканирования'); line.style.color = 'var(--danger, #c33)'; }
+          if (line) { line.textContent = (res.error || 'Ошибка BLE-сканирования'); line.classList.add('is-error'); }
           if (res.error) alert(res.error);
           refreshBleModalState();
           return;
@@ -672,8 +672,8 @@
       const remText = rem <= 0 ? `просрочено ${fmtNum(Math.abs(rem),1)} м/ч` : `осталось ${fmtNum(rem,1)} м/ч`;
       return `<div class="iv-card iv-${state} ${iv.is_enabled ? '' : 'iv-off'}" data-ivid="${iv.id}">
         <div class="iv-main">
-          <div class="iv-title">${esc(iv.title || 'Регламент')}</div>
-          <div class="iv-meta">${esc(iv.category || '')} • каждые ${fmtNum(iv.interval_hours,1)} м/ч • след. при ${fmtNum(next,1)} м/ч <span class="iv-rem">(${remText})</span></div>
+          <div class="iv-title">${escHtml(iv.title || 'Регламент')}</div>
+          <div class="iv-meta">${escHtml(iv.category || '')} • каждые ${fmtNum(iv.interval_hours,1)} м/ч • след. при ${fmtNum(next,1)} м/ч <span class="iv-rem">(${remText})</span></div>
         </div>
         <div class="iv-controls">
           <input class="input iv-hours" type="number" step="0.5" inputmode="decimal" value="${iv.interval_hours ?? ''}" data-ivid="${iv.id}" title="Интервал, м/ч">
@@ -884,11 +884,11 @@
   function iconBike(){ return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-moto"/></svg>'; }
   function iconCamera(){ return '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" aria-hidden="true"><use href="#ico-camera-plus"/></svg>'; }
   function photoPlaceholder(iconFn, label='НЕТ ФОТО') {
-    return `<div class="photo-empty">${iconFn()}<span>${esc(label)}</span></div>`;
+    return `<div class="photo-empty">${iconFn()}<span>${escHtml(label)}</span></div>`;
   }
   function photoPreviewHTML(uri, iconFn, label='НЕТ ФОТО') {
     if (uri) {
-      return `<img src="${esc(uri)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+      return `<img class="thumb-fit" src="${escHtml(uri)}">`;
     }
     return photoPlaceholder(iconFn, label);
   }
@@ -948,11 +948,11 @@
       else { rem = `через ${fmtNum(r.remaining,1)} м/ч`; lvl = 'ok'; }
       const target = `на ${fmtNum(r.nextDueHours,1)} м/ч`;
       return '<div class="upcoming-card">'
-        + '<div class="upcoming-top"><span class="upcoming-title">' + esc(r.title) + '</span>'
+        + '<div class="upcoming-top"><span class="upcoming-title">' + escHtml(r.title) + '</span>'
         + '<span class="upcoming-rem ' + lvl + '">' + rem + '</span></div>'
         + '<div class="upcoming-bar"><span class="upcoming-bar-fill ' + lvl + '" style="width:' + r.pct + '%"></span></div>'
-        + '<div class="upcoming-foot"><span class="upcoming-cat">' + esc(r.category) + ' • ' + target + '</span>'
-        + '<button type="button" class="upcoming-done" data-uact="done" data-id="' + r.id + '" data-title="' + esc(r.title) + '" data-cat="' + esc(r.category) + '">✓ Выполнено</button></div>'
+        + '<div class="upcoming-foot"><span class="upcoming-cat">' + escHtml(r.category) + ' • ' + target + '</span>'
+        + '<button type="button" class="upcoming-done" data-uact="done" data-id="' + r.id + '" data-title="' + escHtml(r.title) + '" data-cat="' + escHtml(r.category) + '">✓ Выполнено</button></div>'
         + '</div>';
     }).join('');
     qa('[data-uact="done"]', box).forEach(b => b.onclick = () => {
@@ -986,20 +986,20 @@
       el.dataset.mact = 'edit';
       el.dataset.id = String(r.id);
       const metaParts = [];
-      if (r.date) metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-calendar"/></svg>${esc(r.date)}</span>`);
-      if (r.hours != null && r.hours !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-hours"/></svg>${esc(fmtNum(r.hours,1))} м/ч</span>`);
-      if (r.km != null && r.km !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg>${esc(fmtKm(r.km))} км</span>`);
+      if (r.date) metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-calendar"/></svg>${escHtml(r.date)}</span>`);
+      if (r.hours != null && r.hours !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-hours"/></svg>${escHtml(fmtNum(r.hours,1))} м/ч</span>`);
+      if (r.km != null && r.km !== '') metaParts.push(`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg>${escHtml(fmtKm(r.km))} км</span>`);
       const photoSrc = String(r.photo_uri || r.photo_path || '').trim();
       const photo = photoSrc
-        ? `<img class="maint-card-thumb" src="${esc(photoSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+        ? `<img class="maint-card-thumb" src="${escHtml(photoSrc)}" alt="" loading="lazy" onerror="this.style.display='none'">`
         : `<span class="maint-card-thumb maint-card-thumb-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-camera-plus"/></svg></span>`;
       el.innerHTML = `
         <div class="maint-card-icon">${iconForCategory(r.category)}</div>
         <div class="maint-card-body">
-          <div class="maint-card-title">${esc(r.title || 'РАБОТА')}</div>
-          <div class="maint-card-meta">${metaParts.join('') || `<span>${esc(r.category || '')}</span>`}</div>
+          <div class="maint-card-title">${escHtml(r.title || 'РАБОТА')}</div>
+          <div class="maint-card-meta">${metaParts.join('') || `<span>${escHtml(r.category || '')}</span>`}</div>
           <div class="maint-card-badges">
-            <span class="maint-card-cat">${esc(r.category || 'Прочее')}</span>
+            <span class="maint-card-cat">${escHtml(r.category || 'Прочее')}</span>
             <span class="maint-card-done">✓ Выполнено</span>
           </div>
         </div>
@@ -1025,29 +1025,29 @@
       <div class="row2">
         <div class="field-wrap"><label>КАТЕГОРИЯ</label>
           <select class="select" id="f_cat">
-            ${MAINT_CATS.map(c=>`<option value="${esc(c)}" ${recCat===c?'selected':''}>${c}</option>`).join('')}
+            ${MAINT_CATS.map(c=>`<option value="${escHtml(c)}" ${recCat===c?'selected':''}>${c}</option>`).join('')}
           </select>
         </div>
-        <div class="field-wrap"><label>ДАТА</label><input class="input" id="f_date" type="date" value="${esc(r.date || today())}"></div>
+        <div class="field-wrap"><label>ДАТА</label><input class="input" id="f_date" type="date" value="${escHtml(r.date || today())}"></div>
       </div>
-      <div class="field-wrap"><label>НАЗВАНИЕ РАБОТЫ</label><input class="input" id="f_title" placeholder="НАПРИМЕР: ЗАМЕНА МАСЛА В ДВИГАТЕЛЕ" value="${esc(r.title||'')}"></div>
+      <div class="field-wrap"><label>НАЗВАНИЕ РАБОТЫ</label><input class="input" id="f_title" placeholder="НАПРИМЕР: ЗАМЕНА МАСЛА В ДВИГАТЕЛЕ" value="${escHtml(r.title||'')}"></div>
       <div class="row2">
         <div class="field-wrap"><label>МОТОЧАСЫ НА МОМЕНТ ТО</label><input class="input" id="f_hours" type="number" step="0.1" inputmode="decimal" value="${r.hours ?? ''}"></div>
         <div class="field-wrap"><label>ПРОБЕГ (КМ)</label><input class="input" id="f_km" type="number" step="0.1" inputmode="decimal" value="${r.km ?? ''}"></div>
       </div>
       <div class="field-wrap"><label>СТОИМОСТЬ (₽)</label><input class="input" id="f_cost" type="number" step="0.01" inputmode="decimal" value="${r.cost ?? ''}"></div>
-      <div class="field-wrap"><label>ЗАМЕТКИ</label><textarea class="input textarea" id="f_notes" rows="3" placeholder="ЧТО СДЕЛАНО, ДЕТАЛИ, МОМЕНТЫ...">${esc(r.notes||'')}</textarea></div>
+      <div class="field-wrap"><label>ЗАМЕТКИ</label><textarea class="input textarea" id="f_notes" rows="3" placeholder="ЧТО СДЕЛАНО, ДЕТАЛИ, МОМЕНТЫ...">${escHtml(r.notes||'')}</textarea></div>
       <div class="row2">
         <div class="field-wrap"><label>СЛЕДУЮЩЕЕ ТО ЧЕРЕЗ (М/Ч)</label><input class="input" id="f_next_h" type="number" step="0.1" inputmode="decimal" value="${r.next_hours_interval ?? ''}" placeholder="НАПР. 10"></div>
         <div class="field-wrap"><label>СЛЕДУЮЩЕЕ ТО ЧЕРЕЗ (ДНЕЙ)</label><input class="input" id="f_next_d" type="number" step="1" inputmode="numeric" value="${r.next_days_interval ?? ''}" placeholder="НАПР. 90"></div>
       </div>
-      <div class="field-wrap"><label style="display:flex;gap:10px;align-items:center;color:#d8d5cb;"><input type="checkbox" id="f_remind" ${r.reminder_enabled ? 'checked':''} style="width:18px;height:18px"> ВКЛЮЧИТЬ НАПОМИНАНИЕ О ТО</label>
-        <div class="muted" style="font-size:12px">УВЕДОМЛЕНИЕ ПО ДАТЕ СРАБОТАЕТ ПРИ ЗАДАННОМ ИНТЕРВАЛЕ В ДНЯХ. ПО МОТОЧАСАМ ОСТАТОК ПОКАЗЫВАЕТСЯ НА ГЛАВНОМ ЭКРАНЕ.</div>
+      <div class="field-wrap"><label class="check-row"><input type="checkbox" id="f_remind" ${r.reminder_enabled ? 'checked':''}> ВКЛЮЧИТЬ НАПОМИНАНИЕ О ТО</label>
+        <div class="muted fs-note">УВЕДОМЛЕНИЕ ПО ДАТЕ СРАБОТАЕТ ПРИ ЗАДАННОМ ИНТЕРВАЛЕ В ДНЯХ. ПО МОТОЧАСАМ ОСТАТОК ПОКАЗЫВАЕТСЯ НА ГЛАВНОМ ЭКРАНЕ.</div>
       </div>
       <div class="field-wrap"><label>ФОТО РАБОТЫ / ДЕТАЛИ</label>
         <div class="photo-pick">
           <div class="preview" id="maintPhotoPreview">${photoPreviewHTML(r.photo_uri, iconCamera, 'НЕТ ФОТО')}</div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="stack-8">
             <button class="btn btn-secondary" id="btnPickMaintPhoto" type="button">ВЫБРАТЬ ФОТО</button>
             <button class="btn btn-ghost" id="btnClearMaintPhoto" type="button">УБРАТЬ</button>
           </div>
@@ -1355,8 +1355,8 @@
       el.innerHTML = `
         <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-bag"/></svg></div>
         <div class="body">
-          <div class="title">${esc(c.name || 'РАСХОДНИК')}</div>
-          <div class="sub">${c.part_number ? 'АРТИКУЛ: ' + esc(c.part_number) : 'АРТИКУЛ НЕ УКАЗАН'}${c.notes ? '\n' + esc(c.notes) : ''}</div>
+          <div class="title">${escHtml(c.name || 'РАСХОДНИК')}</div>
+          <div class="sub">${c.part_number ? 'АРТИКУЛ: ' + escHtml(c.part_number) : 'АРТИКУЛ НЕ УКАЗАН'}${c.notes ? '\n' + escHtml(c.notes) : ''}</div>
           <div class="meta">
             <span class="${low ? 'badge warn' : 'badge ok'}">ОСТАТОК: ${Number(c.quantity||0)} ШТ.</span>
           </div>
@@ -1374,12 +1374,12 @@
     if (!moto) { alert('Сначала добавьте мотоцикл.'); return; }
     const c = item || { name:'', part_number:'', quantity:0, notes:'' };
     openModal(item ? 'РЕДАКТИРОВАТЬ РАСХОДНИК' : 'НОВЫЙ РАСХОДНИК', `
-      <div class="field-wrap"><label>НАЗВАНИЕ</label><input class="input" id="c_name" placeholder="НАПРИМЕР: МАСЛО МОТОРНОЕ 10W-50" value="${esc(c.name||'')}"></div>
+      <div class="field-wrap"><label>НАЗВАНИЕ</label><input class="input" id="c_name" placeholder="НАПРИМЕР: МАСЛО МОТОРНОЕ 10W-50" value="${escHtml(c.name||'')}"></div>
       <div class="row2">
-        <div class="field-wrap"><label>АРТИКУЛ</label><input class="input" id="c_part" placeholder="КОД / АРТИКУЛ" value="${esc(c.part_number||'')}"></div>
+        <div class="field-wrap"><label>АРТИКУЛ</label><input class="input" id="c_part" placeholder="КОД / АРТИКУЛ" value="${escHtml(c.part_number||'')}"></div>
         <div class="field-wrap"><label>ОСТАТОК (ШТ.)</label><input class="input" id="c_qty" type="number" step="1" inputmode="numeric" value="${Number(c.quantity||0)}"></div>
       </div>
-      <div class="field-wrap"><label>ЗАМЕТКА</label><textarea class="input textarea" id="c_notes" rows="2" placeholder="ДЛЯ КАКОГО ТО, СОВМЕСТИМОСТЬ...">${esc(c.notes||'')}</textarea></div>
+      <div class="field-wrap"><label>ЗАМЕТКА</label><textarea class="input textarea" id="c_notes" rows="2" placeholder="ДЛЯ КАКОГО ТО, СОВМЕСТИМОСТЬ...">${escHtml(c.notes||'')}</textarea></div>
     `, [
       {label:'ОТМЕНА', class:'btn btn-ghost', onClick: closeModal},
       {label:'СОХРАНИТЬ', class:'btn btn-primary', onClick: () => {
@@ -1399,7 +1399,7 @@
     let engineType = (m.engine_type || '4T').toUpperCase(); if (engineType !== '2T') engineType = '4T';
     state.photoTarget = { type:'moto', path: m.photo_path || null, uri: m.photo_uri || '' };
     openModal(moto ? 'РЕДАКТИРОВАТЬ МОТОЦИКЛ' : 'НОВЫЙ МОТОЦИКЛ', `
-      <div class="field-wrap"><label>МОДЕЛЬ</label><input class="input" id="m_model" placeholder="НАПРИМЕР: KTM EXC 300 TPI" value="${esc(m.model||'')}"></div>
+      <div class="field-wrap"><label>МОДЕЛЬ</label><input class="input" id="m_model" placeholder="НАПРИМЕР: KTM EXC 300 TPI" value="${escHtml(m.model||'')}"></div>
       <div class="row2">
         <div class="field-wrap"><label>ГОД ВЫПУСКА</label><input class="input" id="m_year" type="number" step="1" inputmode="numeric" value="${m.year ?? ''}"></div>
         <div class="field-wrap"><label>КУБАТУРА (СМ³)</label><input class="input" id="m_disp" type="number" step="1" inputmode="numeric" value="${m.displacement ?? ''}"></div>
@@ -1410,7 +1410,7 @@
           <button type="button" class="seg-opt ${engineType==='4T'?'active':''}" data-engine="4T">4Т</button>
         </div>
       </div>
-      <div class="field-wrap"><label>VIN / НОМЕР РАМЫ</label><input class="input" id="m_vin" placeholder="VIN / НОМЕР РАМЫ" value="${esc(m.vin||'')}"></div>
+      <div class="field-wrap"><label>VIN / НОМЕР РАМЫ</label><input class="input" id="m_vin" placeholder="VIN / НОМЕР РАМЫ" value="${escHtml(m.vin||'')}"></div>
       <div class="row2">
         <div class="field-wrap"><label>МОТОЧАСЫ</label><input class="input" id="m_hours" type="number" step="0.1" inputmode="decimal" value="${m.hours ?? 0}"></div>
         <div class="field-wrap"><label>ПРОБЕГ (КМ)</label><input class="input" id="m_km" type="number" step="0.1" inputmode="decimal" value="${m.km ?? 0}"></div>
@@ -1418,7 +1418,7 @@
       <div class="field-wrap"><label>ФОТО МОТОЦИКЛА</label>
         <div class="photo-pick">
           <div class="preview" id="motoPhotoPreview">${photoPreviewHTML(m.photo_uri, iconBike, 'НЕТ ФОТО')}</div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="stack-8">
             <button class="btn btn-secondary" id="btnPickMotoPhoto" type="button">ВЫБРАТЬ ФОТО</button>
             <button class="btn btn-ghost" id="btnClearMotoPhoto" type="button">УБРАТЬ</button>
           </div>
@@ -1797,7 +1797,7 @@
   function wpMarkerEl(wp) {
     const el = document.createElement('div');
     el.className = 'wp-marker';
-    el.innerHTML = '<span class="wp-pin">' + (WP_ICONS[wp.icon] || WP_ICONS.pin) + '</span><span class="wp-label">' + esc(wp.name || 'Метка') + '</span>';
+    el.innerHTML = '<span class="wp-pin">' + (WP_ICONS[wp.icon] || WP_ICONS.pin) + '</span><span class="wp-label">' + escHtml(wp.name || 'Метка') + '</span>';
     el.addEventListener('click', (ev) => { ev.stopPropagation(); openWaypointSheet(Number(wp.lat), Number(wp.lon), wp); });
     return el;
   }
@@ -1829,7 +1829,7 @@
       const vis = Number(wp.is_visible) === 1;
       return '<div class="item wp-card' + (vis ? '' : ' wp-card-hidden') + '">'
         + '<div class="wp-card-top">'
-        +   '<div class="wp-card-id"><div class="wp-card-name">' + esc(wp.name || 'Метка') + '</div>'
+        +   '<div class="wp-card-id"><div class="wp-card-name">' + escHtml(wp.name || 'Метка') + '</div>'
         +   '<div class="wp-card-coords">' + Number(wp.lat).toFixed(5) + ', ' + Number(wp.lon).toFixed(5) + '</div></div>'
         +   '<button type="button" class="wp-vis-pill ' + (vis ? 'on' : 'off') + '" data-wact="vis" data-id="' + wp.id + '">' + (vis ? '● На карте' : '○ Скрыта') + '</button>'
         + '</div>'
@@ -1903,7 +1903,7 @@
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
     _sheetPoint = { lat, lon, id: existing ? Number(existing.id) : null, icon: existing ? (existing.icon || 'pin') : 'pin' };
     const body = '<div class="wp-sheet-coords">' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '</div>'
-      + '<input id="wpNameInput" class="input" placeholder="Название метки" autocomplete="off" value="' + (existing ? esc(existing.name || '') : '') + '">'
+      + '<input id="wpNameInput" class="input" placeholder="Название метки" autocomplete="off" value="' + (existing ? escHtml(existing.name || '') : '') + '">'
       + '<div class="wp-sheet-actions">'
       +   '<div class="wp-sheet-row">'
       +     '<button type="button" class="btn btn-secondary wp-btn-save" id="wpBtnSave">СОХРАНИТЬ</button>'
@@ -2179,20 +2179,11 @@
   // Опциональный тестовый хук: активен ТОЛЬКО если хост задал window.__EL_TEST до загрузки скрипта.
   // Продакшн-WebView флаг не выставляет → код без изменений. Нужен для headless-сверки стрелки/HUD.
   try { if (window.__EL_TEST) { window.__EL = { state: state, updateTurnArrow: updateTurnArrow, hideArrow: hideArrow, buildArrowTail: buildArrowTail, renderTbt: renderTbt, maneuverArrowSvg: maneuverArrowSvg, setNavMode: setNavMode, recalculateMaintenance: recalculateMaintenance, computeMaintenance: computeMaintenance, renderUpcomingWork: renderUpcomingWork, renderUpcoming: renderUpcoming, getServiceIntervals: getServiceIntervals, loadAll: loadAll, selectedMoto: selectedMoto }; } } catch (e) {}
-  let _flowRaf = null, _flowOff = 0;
-  function startRouteFlow() {
-    stopRouteFlow();
-    const map = state.trackMap; if (!map || !map.getLayer('route-flow')) return;
-    const step = () => {
-      const m = state.trackMap;
-      if (!m || !m.getLayer('route-flow') || !((state.route && state.route.active) || (state.trackNav && state.trackNav.active))) { _flowRaf = null; return; }
-      _flowOff -= 0.6;
-      try { m.setPaintProperty('route-flow','line-dashoffset', _flowOff); } catch {}
-      _flowRaf = requestAnimationFrame(step);
-    };
-    _flowRaf = requestAnimationFrame(step);
-  }
-  function stopRouteFlow() { if (_flowRaf) { try { cancelAnimationFrame(_flowRaf); } catch {} _flowRaf = null; } }
+  // «Бегущий поток» вдоль маршрута: MapLibre GL JS не поддерживает line-dashoffset,
+  // поэтому анимация смещения штрихов убрана (раньше давала постоянный console.error).
+  // Слой route-flow остаётся статичной пунктирной подсветкой поверх маршрута.
+  function startRouteFlow() {}
+  function stopRouteFlow() {}
   // Спидометр-кольцо: заполнение дуги по скорости 0..100 км/ч.
   function setSpeedoArc(kmh) {
     const arc = $('navSpeedoArc'); if (!arc) return;
@@ -2544,7 +2535,7 @@
           map.addLayer({ id:'route-line-casing', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#4A0836','line-width':9,'line-opacity':0.95} });
           map.addLayer({ id:'route-line-main', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#D91A9C','line-width':5.5,'line-opacity':1} });
           // Бегущий световой поток вдоль маршрута (направление движения).
-          map.addLayer({ id:'route-flow', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':5.5,'line-opacity':0.55,'line-dasharray':[0.6,10],'line-dashoffset':0} });
+          map.addLayer({ id:'route-flow', type:'line', source:'route-line', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ffffff','line-width':5.5,'line-opacity':0.55,'line-dasharray':[0.6,10]} });
           // Стрелка ближайшего поворота: «ножка» (два линейных слоя, строго ПОД наконечником)
           // + наконечник-иконка (symbol) фиксированного экранного размера.
           ensureTurnArrowIcons(map);
@@ -2570,10 +2561,14 @@
             }
           });
           // HUD-число расстояния до манёвра (symbol с плотной обводкой).
+          // Офлайн-растровые стили не содержат "glyphs" — тогда текстовый слой не создаём,
+          // иначе MapLibre GL JS пишет console.error "text-field requires glyphs".
           map.addSource('route-hud', { type:'geojson', data: { type:'FeatureCollection', features: [] } });
-          map.addLayer({ id:'route-hud-label', type:'symbol', source:'route-hud',
-            layout:{'text-field':['get','d'],'text-font':['noto_sans_bold'],'text-size':19,'text-offset':[1.9,0],'text-anchor':'left','text-allow-overlap':true},
-            paint:{'text-color':'#ffffff','text-halo-color':'#141008','text-halo-width':2.5} });
+          if (map.getStyle && map.getStyle().glyphs) {
+            map.addLayer({ id:'route-hud-label', type:'symbol', source:'route-hud',
+              layout:{'text-field':['get','d'],'text-font':['noto_sans_bold'],'text-size':19,'text-offset':[1.9,0],'text-anchor':'left','text-allow-overlap':true},
+              paint:{'text-color':'#ffffff','text-halo-color':'#141008','text-halo-width':2.5} });
+          }
         }
         try { rerenderMapOverlaysForBase(); } catch {}
         try { updateRouteLine(); } catch {}
@@ -2783,12 +2778,12 @@
         <div class="track-thumb">${trackRouteThumb(t.id)}</div>
         <div class="body track-item-body">
           <div class="track-item-title-row">
-            <div class="title">${esc(t.name || 'ТРЕК')}${t.is_imported ? ' <span class="badge">GPX</span>' : ''}</div>
+            <div class="title">${escHtml(t.name || 'ТРЕК')}${t.is_imported ? ' <span class="badge">GPX</span>' : ''}</div>
           </div>
-          <div class="sub track-item-date">${esc(date)}${t.elevation_gain_m ? ' • НАБОР ' + Math.round(t.elevation_gain_m) + ' М' : ''}</div>
+          <div class="sub track-item-date">${escHtml(date)}${t.elevation_gain_m ? ' • НАБОР ' + Math.round(t.elevation_gain_m) + ' М' : ''}</div>
           <div class="track-item-metrics">
             <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-distance"/></svg>${fmtNum(t.distance_km, 1)} КМ</span>
-            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-clock"/></svg>${esc(dur)}</span>
+            <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-clock"/></svg>${escHtml(dur)}</span>
             <span class="track-metric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-speed"/></svg>СР. ${fmtNum(avgKmh, 1)} КМ/Ч</span>
             ${t.max_speed_kmh ? `<span class="track-metric muted-metric">МАКС ${fmtNum(t.max_speed_kmh,0)}</span>` : ''}
           </div>
@@ -3142,6 +3137,7 @@
     state._lastMarkerLonLat = [lon, lat];
     state.userAccuracy = accuracy;
     state.isAutoFollow = true;
+    try { updateNavRecenterUi(); } catch {}
     try { updateNavForPos(lat, lon); } catch {}
     if (state.trackMap) {
       const c = dispCoord(lon, lat);
@@ -3191,7 +3187,7 @@
     if (!box) return;
     const regions = getOfflineRegionsSafe();
     if (!regions.length) {
-      box.innerHTML = '<div class="muted" style="padding:8px 0">Скачанных областей пока нет.</div>';
+      box.innerHTML = '<div class="muted pad-y-sm">Скачанных областей пока нет.</div>';
       return;
     }
     box.innerHTML = regions.map(r => {
@@ -3199,9 +3195,9 @@
       return `
       <div class="offline-region-card">
         <div class="offline-region-head">
-          <div class="offline-region-title">${esc(r.name || 'Область')}</div>
-          <div class="offline-region-sub">${esc(layerLabelById(r.layer_id))} • z${r.min_zoom}-${r.max_zoom} • ${Number(r.tiles_count||0)} тайлов • ${fmtNum(r.size_mb||0,1)} МБ</div>
-          <div class="offline-region-sub">${esc(date)}</div>
+          <div class="offline-region-title">${escHtml(r.name || 'Область')}</div>
+          <div class="offline-region-sub">${escHtml(layerLabelById(r.layer_id))} • z${r.min_zoom}-${r.max_zoom} • ${Number(r.tiles_count||0)} тайлов • ${fmtNum(r.size_mb||0,1)} МБ</div>
+          <div class="offline-region-sub">${escHtml(date)}</div>
         </div>
         <div class="offline-region-actions">
           <button class="small-btn" data-ract="show" data-id="${r.id}">НА КАРТУ</button>
@@ -3302,7 +3298,7 @@
         <div class="offline-map-stat"><span>РАЗМЕР КЭША</span><strong id="offlineTilesMb">${fmtNum(info.mb || 0, 1)} МБ</strong></div>
         <div class="offline-map-stat"><span>ТАЙЛОВ НА УСТРОЙСТВЕ</span><strong id="offlineTilesCount">${Number(info.files || 0)}</strong></div>
       </div>
-      <div class="muted" style="margin-bottom:10px">Скачивается активный слой карты (<b>${esc(layerLabelById(active))}</b>) для текущей области экрана. Зум ограничен до 14 для скорости и стабильности.</div>
+      <div class="muted mb-4">Скачивается активный слой карты (<b>${escHtml(layerLabelById(active))}</b>) для текущей области экрана. Зум ограничен до 14 для скорости и стабильности.</div>
       <div class="actions-col">
         <button class="btn btn-primary btn-block" id="btnDownloadArea">СКАЧАТЬ ТЕКУЩУЮ ОБЛАСТЬ (z11–14)</button>
         <button class="btn btn-danger-ghost btn-block" id="btnClearTiles">ОЧИСТИТЬ ВЕСЬ КЭШ КАРТ</button>
@@ -3312,7 +3308,7 @@
         <div class="progress-bar"><div class="progress-fill" id="tileProgressFill"></div></div>
       </div>
       <div class="status" id="offlineMapsStatus"></div>
-      <div class="section-title" style="margin-top:14px">СКАЧАННЫЕ ОБЛАСТИ</div>
+      <div class="section-title mt-6">СКАЧАННЫЕ ОБЛАСТИ</div>
       <div id="offlineRegionsList" class="offline-regions-list"></div>
     `, [
       { label:'ЗАКРЫТЬ', class:'btn btn-ghost', onClick: closeModal }
@@ -3383,8 +3379,8 @@
     updateTileProgressUi(done, total, saved, failed, finished, error || '');
   };
 
-  // keep recenter button visibility synced
-  setInterval(()=>{ try { if (state.navMode) updateNavRecenterUi(); } catch{} }, 1000);
+  // v1.2.14: убран постоянный setInterval (утечка таймера). Видимость кнопки
+  // «центрировать» обновляется точечно в местах смены state.isAutoFollow/navMode.
 
   function updateNavRecenterUi() {
     const b = $('btnNavRecenter');

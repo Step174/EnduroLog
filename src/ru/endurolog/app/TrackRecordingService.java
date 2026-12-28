@@ -10,6 +10,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.location.Location;
@@ -134,7 +135,12 @@ public class TrackRecordingService extends Service {
         // Channel MUST exist before startForeground on API 26+.
         createChannel();
         try {
-            startForeground(NOTIF_ID, buildNotification());
+            // v1.2.14: явно указываем тип foreground-сервиса (location) — требование Android 14.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIF_ID, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(NOTIF_ID, buildNotification());
+            }
             clearServiceError();
         } catch (SecurityException e) {
             setServiceError("Недостаточно разрешений для фоновой записи GPS: " + e.getMessage());

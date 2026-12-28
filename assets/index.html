@@ -4,6 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>EnduroLog</title>
+  <script>
+    /* Тема до первой отрисовки — без вспышки неверной палитры (FOUC).
+       Значения синхронизированы с THEMES в app.js. */
+    (function () {
+      var t = 'tactical';
+      try {
+        var saved = localStorage.getItem('endurolog_theme');
+        if (saved === 'tactical' || saved === 'enduro-orange' || saved === 'field-day') t = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="stylesheet" href="maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -814,7 +826,7 @@
             </div>
             <p class="muted settings-muted">Локальное хранение данных. Без облака. Без регистрации.</p>
             <div class="meta-grid about-meta-grid">
-              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.13-beta</strong></div>
+              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.14-beta</strong></div>
               <div class="meta-box"><span>ФОРМАТ ДАННЫХ</span><strong>JSON v1.2</strong></div>
             </div>
             <div class="actions-col settings-actions" style="margin-top:12px;">
