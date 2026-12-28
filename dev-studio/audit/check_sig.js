@@ -1,5 +1,5 @@
 const fs = require('fs');
-const b = fs.readFileSync('C:/Endurolog/dist/EnduroLog_v1.2.10-beta.apk');
+const b = fs.readFileSync('C:/Endurolog/dist/EnduroLog_v1.2.13-beta.apk');
 const magic = Buffer.from('APK Sig Block 42', 'ascii');
 let mp = -1;
 for (let i = b.length - 16; i >= 0; i--) {

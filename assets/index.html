@@ -814,7 +814,7 @@
             </div>
             <p class="muted settings-muted">Локальное хранение данных. Без облака. Без регистрации.</p>
             <div class="meta-grid about-meta-grid">
-              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.10-beta</strong></div>
+              <div class="meta-box"><span>ВЕРСИЯ</span><strong id="aboutVersion">v1.2.13-beta</strong></div>
               <div class="meta-box"><span>ФОРМАТ ДАННЫХ</span><strong>JSON v1.2</strong></div>
             </div>
             <div class="actions-col settings-actions" style="margin-top:12px;">
@@ -830,26 +830,27 @@
       </section>
     </main>
 
+    <div class="nav-bottom-blur" aria-hidden="true"></div>
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-screen="garage">
+      <button class="nav-btn active" data-screen="garage" aria-label="Гараж">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-garage"/></svg>
-        <span>Гараж</span>
+        <span class="tab-label">Гараж</span>
       </button>
-      <button class="nav-btn" data-screen="maintenance">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-maint"/></svg>
-        <span>ТО</span>
+      <button class="nav-btn" data-screen="maintenance" aria-label="ТО">
+        <span class="nav-ico-wrap"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-maint"/></svg><span class="tab-badge" id="tabBadgeMaint" hidden></span></span>
+        <span class="tab-label">ТО</span>
       </button>
-      <button class="nav-btn" data-screen="setup">
+      <button class="nav-btn" data-screen="setup" aria-label="Сетап">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-setup"/></svg>
-        <span>Сетап</span>
+        <span class="tab-label">Сетап</span>
       </button>
-      <button class="nav-btn" data-screen="tracks">
+      <button class="nav-btn" data-screen="tracks" aria-label="Треки">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-tracks"/></svg>
-        <span>Треки</span>
+        <span class="tab-label">Треки</span>
       </button>
-      <button class="nav-btn" data-screen="backup">
+      <button class="nav-btn" data-screen="backup" aria-label="Настройки">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><use href="#ico-nav-settings"/></svg>
-        <span>Настройки</span>
+        <span class="tab-label">Настройки</span>
       </button>
     </nav>
   </div>

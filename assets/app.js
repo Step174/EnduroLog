@@ -845,10 +845,21 @@
   }
 
   function updateServiceBanner(items){
-    const banner = $('serviceBanner'); if (!banner) return;
     const due = (items || []).filter(it => it.remaining <= 1.0);
+    const overdue = due.length > 0 && due.some(d => d.remaining <= 0);
+    // Бейдж-точка срочного ТО на вкладке «ТО» в нижней капсуле.
+    const badge = $('tabBadgeMaint');
+    if (badge){
+      if (due.length){
+        badge.hidden = false;
+        badge.classList.toggle('overdue', !!overdue);
+        badge.classList.toggle('soon', !overdue);
+      } else {
+        badge.hidden = true;
+      }
+    }
+    const banner = $('serviceBanner'); if (!banner) return;
     if (due.length){
-      const overdue = due.some(d => d.remaining <= 0);
       const worst = due[0];
       banner.classList.remove('hidden','soon','overdue');
       banner.classList.add(overdue ? 'overdue' : 'soon');

@@ -29,3 +29,7 @@ Thumbs.db
 # Артефакты headless-аудита (профили Chrome, скриншоты-временные, probe)
 dev-studio/audit/_chrome_profile*/
 dev-studio/audit/_probe/
+dev-studio/audit/*.png
+
+# Локальный конфиг OpenCode
+opencode.json

@@ -78,7 +78,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family: "Roboto Condensed", "Arial Narrow", "Segoe UI", Roboto, sans-serif; min-height:100%; }
 body {
-  padding-bottom: 76px;
+  padding-bottom: 92px;
   background: var(--bg);
 }
 .app { max-width: 980px; margin: 0 auto; }
@@ -330,30 +330,68 @@ body {
 
 /* Bottom nav */
 .bottom-nav {
-  position: fixed; bottom: 0; left:0; right:0;
-  background: var(--nav-bg);
-  border-top:1px solid var(--line);
-  display:grid; grid-template-columns: repeat(5, 1fr);
-  padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
-  height: auto; min-height: 68px;
-  z-index: 40;
+  position: fixed;
+  left: 16px; right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 380px; margin: 0 auto;
+  height: 60px;
+  display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pill-bg, rgba(18, 20, 24, 0.72));
+  border: 1px solid var(--pill-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--pill-shadow, 0 8px 24px rgba(0, 0, 0, 0.35));
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  z-index: 100;
 }
 .nav-btn {
-  min-height: 0; padding: 2px 2px 12px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; line-height:1.15;
-  color:var(--muted); border-right:1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  font-size:9px; font-weight:800; letter-spacing:0.04em; text-transform: uppercase;
+  position: relative;
+  width: 48px; height: 44px; margin: 0 auto;
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--pill-icon, #C9C9C2);
+  transition: all 0.2s ease;
 }
-.nav-btn:last-child { border-right:none; }
-.nav-ico { width:20px; height:20px; stroke-width:1.6; }
+.nav-btn:active { transform: scale(0.94); }
+.nav-ico { width: 24px; height: 24px; display: block; }
+.nav-ico-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+.tab-label { display: none; }
+.nav-btn:not(.active) .nav-ico { opacity: 0.65; }
 .nav-btn.active {
-  color: var(--text);
-  background: var(--nav-active-bg);
-  box-shadow: inset 0 2px 0 var(--terra);
+  background: var(--pill-active-bg, rgba(255, 255, 255, 0.14));
+  color: var(--pill-active-icon, #FFFFFF);
 }
-.nav-btn.active .nav-ico { stroke: var(--terra); }
-:root[data-theme="field-day"] .nav-btn.active .nav-ico { stroke: var(--olive); }
-:root[data-theme="field-day"] .nav-btn.active { box-shadow: inset 0 2px 0 var(--olive); }
+.nav-btn.active .nav-ico { opacity: 1; }
+/* Индикатор срочного ТО на вкладке «ТО» */
+.tab-badge {
+  position: absolute; right: -2px; bottom: -1px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #FF6B00;
+  border: 1.5px solid var(--pill-bg-solid, #121418);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.tab-badge.soon { background: #FF6B00; }
+.tab-badge.overdue { background: #FF3B30; }
+.tab-badge[hidden] { display: none; }
+
+/* Мягкая заблюренная нижняя подложка-затемнение под парящей капсулой (не перехватывает касания/скролл) */
+.nav-bottom-blur {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  pointer-events: none;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 38%, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 38%, #000 70%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg, #f4f1ea) 72%, transparent) 45%,
+    color-mix(in srgb, var(--bg, #f4f1ea) 94%, transparent) 100%
+  );
+}
 
 /* Modal */
 .modal { position: fixed; inset:0; display:flex; align-items:center; justify-content:center; padding: calc(env(safe-area-inset-top, 28px) + 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 12px) 16px; background: rgba(15,16,14,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 20000; }
@@ -1962,6 +2000,7 @@ body[data-screen="backup"] .app-hero-gear { display: none; }
 
 /* ========================= v0.8.5: navigator mode chrome cleanup ========================= */
 body.nav-mode-active .bottom-nav,
+body.nav-mode-active .nav-bottom-blur,
 body.nav-mode-active nav { display: none !important; }
 body.nav-mode-active .app-hero-gear { display: none !important; }
 body.nav-mode-active .nav-hud { z-index: 10010 !important; }
@@ -2197,26 +2236,35 @@ body.nav-mode-active .nav-hud { z-index: 10010 !important; }
 }
 .garage-add-maint { font-size: 11px; }
 
-/* Unified graphite bottom nav; active tab is only icon + text + slim underline */
-.bottom-nav { background: #232320 !important; border-top: 1px solid #35352F !important; }
-.bottom-nav .nav-btn {
-  position: relative; text-transform: none !important;
-  color: #A6A69E !important; background: transparent !important;
-  border-right-color: #35352F !important; box-shadow: none !important;
+/* Плавающая капсула навигации — палитра под 3 темы (light / tactical / orange) */
+:root[data-theme="tactical"] .bottom-nav,
+.bottom-nav {
+  --pill-bg: rgba(18, 20, 24, 0.72);
+  --pill-bg-solid: #121418;
+  --pill-border: rgba(255, 255, 255, 0.08);
+  --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --pill-icon: #C9C9C2;
+  --pill-active-bg: rgba(255, 255, 255, 0.14);
+  --pill-active-icon: #FFFFFF;
 }
-.bottom-nav .nav-btn.active,
-:root[data-theme] .bottom-nav .nav-btn.active {
-  color: #E85D04 !important; background: transparent !important; box-shadow: none !important;
+:root[data-theme="enduro-orange"] .bottom-nav {
+  --pill-bg: rgba(13, 13, 14, 0.82);
+  --pill-bg-solid: #0D0D0E;
+  --pill-border: rgba(255, 255, 255, 0.10);
+  --pill-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --pill-icon: #B9B6AE;
+  --pill-active-bg: rgba(232, 93, 4, 0.22);
+  --pill-active-icon: #FF8A3C;
 }
-.bottom-nav .nav-btn.active::after {
-  content: ''; position: absolute;
-  left: 50%; transform: translateX(-50%);
-  bottom: 3px;
-  width: 24px; height: 3px; border-radius: 2px;
-  background: var(--accent, #FF6B00);
+:root[data-theme="field-day"] .bottom-nav {
+  --pill-bg: rgba(250, 248, 244, 0.88);
+  --pill-bg-solid: #FAF8F4;
+  --pill-border: rgba(0, 0, 0, 0.10);
+  --pill-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  --pill-icon: #6E6A5E;
+  --pill-active-bg: rgba(107, 123, 58, 0.20);
+  --pill-active-icon: #4E5A2A;
 }
-.bottom-nav .nav-btn.active .nav-ico,
-:root[data-theme] .bottom-nav .nav-btn.active .nav-ico { stroke: #E85D04 !important; }
 
 @media (max-width: 420px) {
   .app-hero-tagline { font-size: 8px; padding-left: 5px; }
