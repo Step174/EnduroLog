@@ -2283,31 +2283,41 @@ body.nav-mode-active .app-hero-gear { display: none !important; }
 .iv-add{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
 .iv-add .btn{margin-top:10px;}
 
-/* ===== v0.9.6: Журнал ТО toolbar — strict centering, no overlap at 360px ===== */
-.maint-head.to-toolbar-top { align-items:center; gap:8px; flex-wrap:nowrap; }
-.maint-head.to-toolbar-top .maint-head-left { flex:0 1 auto; min-width:0; }
-.maint-head.to-toolbar-top .maint-head-wrench { display:none; }
-.maint-head.to-toolbar-top .maint-section-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
-.maint-head.to-toolbar-top .maint-head-actions { flex:0 0 auto; gap:6px; }
-.maint-head.to-toolbar-top .maint-search-toggle { width:var(--tap-compact); height:var(--tap-compact); padding:0; }
-.maint-head.to-toolbar-top .maint-search-toggle svg { width:18px; height:18px; }
-.maint-head.to-toolbar-top .btn-compact { height:34px; padding:0 10px; font-size:11px; border-radius: var(--r-sm); gap:5px; }
-.maint-head.to-toolbar-top .maint-intervals-btn svg { width:14px; height:14px; }
-.maint-head.to-toolbar-top .maint-add-plus { font-size:15px; line-height:1; }
+/* ===== v1.2.16: Журнал ТО toolbar — одна строка, кнопки всегда внутри панели ===== */
+.maint-head.to-toolbar-top {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; flex-wrap:nowrap; padding:12px 8px; min-width:0;
+}
+/* заголовок ужимается первым (с многоточием) — кнопки никогда не «уезжают» за панель */
+.to-toolbar-title {
+  flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:12px; font-weight:800; letter-spacing:0; color:var(--text);
+}
+.to-toolbar-actions { display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+.to-btn-icon {
+  width:var(--tap-compact); height:var(--tap-compact); flex:0 0 var(--tap-compact);
+  display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid var(--line-strong); background:var(--panel-2); border-radius:var(--r-sm); color:var(--text); padding:0;
+}
+.to-btn-icon svg { width:15px; height:15px; }
+.to-btn {
+  height:var(--tap-compact); padding:0 var(--sp-3); font-size:var(--fs-1); font-weight:700;
+  border-radius:var(--r-sm); border:1px solid var(--line-strong); background:var(--panel-2);
+  color:var(--text); white-space:nowrap; text-transform:none; letter-spacing:0;
+  display:inline-flex; align-items:center; gap:5px;
+}
+.to-btn-primary { background:var(--terra); border-color:var(--terra); color:#fff; }
+/* На узких экранах «Регламенты» — только иконкой, чтобы заголовок не обрезался */
+@media (max-width: 390px) {
+  .to-btn-label { display:none; }
+  .to-btn { padding:0 var(--sp-2); }
+}
 
 /* ===== v0.9.6: clean "no photo" placeholder (camera-plus) ===== */
 .photo-empty svg, .moto-photo.placeholder svg, .moto-photo-hero .placeholder-ico { width:34px; height:34px; max-width:44px; stroke-width:1.6; }
 .moto-photo-hero .placeholder-ico { width:44px; height:44px; }
 
 /* ===== v0.9.7: visual audit fixes ===== */
-/* Журнал ТО toolbar: title never shrinks; compact buttons; no overlap at 360px */
-.maint-head.to-toolbar-top { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; padding:12px 10px; }
-.to-toolbar-title { flex:0 0 auto; white-space:nowrap; font-size:12px; font-weight:800; letter-spacing:0; color:var(--text); }
-.to-toolbar-actions { display:flex; align-items:center; gap:5px; flex:0 0 auto; }
-.to-btn-icon { width:var(--tap-compact); height:var(--tap-compact); flex:0 0 var(--tap-compact); display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line-strong); background:var(--panel-2); border-radius:var(--r-sm); color:var(--text); padding:0; }
-.to-btn-icon svg { width:15px; height:15px; }
-.to-btn { height:var(--tap-compact); padding:0 var(--sp-4); font-size:var(--fs-1); font-weight:700; border-radius:var(--r-sm); border:1px solid var(--line-strong); background:var(--panel-2); color:var(--text); white-space:nowrap; text-transform:none; letter-spacing:0; }
-.to-btn-primary { background:var(--terra); border-color:var(--terra); color:#fff; }
 /* Регламенты: controls stacked under text so long titles wrap, never clip/overlap */
 .iv-card { flex-direction:column; align-items:stretch; gap:8px; }
 .iv-main { min-width:0; }

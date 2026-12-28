@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="ru.endurolog.app"
-    android:versionCode="86"
-    android:versionName="1.2.15-beta">
+    android:versionCode="87"
+    android:versionName="1.2.16-beta">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
 
