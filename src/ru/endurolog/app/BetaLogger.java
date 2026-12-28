@@ -171,7 +171,7 @@ public final class BetaLogger {
     /** Saves current local log to Download and returns the file name (empty on failure). */
     public static String exportLogToDownloads(String prefix) {
         String p = (prefix == null || prefix.trim().isEmpty()) ? "EnduroLog_log" : prefix.trim();
-        String name = p + "_v1.2.14-beta_" + fileStamp() + ".txt";
+        String name = p + "_v1.2.15-beta_" + fileStamp() + ".txt";
         Uri uri = writeToDownloads(name, readCurrentLog());
         log(TAG, "export " + name + " -> " + (uri == null ? "FAILED" : "OK"));
         return uri == null ? "" : name;
@@ -179,7 +179,7 @@ public final class BetaLogger {
 
     /** Crash dump: stack trace, device info and last 100 log lines. */
     public static void saveCrashDump(Throwable t) {
-        String name = "EnduroLog_CRASH_v1.2.14-beta_" + fileStamp() + ".txt";
+        String name = "EnduroLog_CRASH_v1.2.15-beta_" + fileStamp() + ".txt";
         StringBuilder sb = new StringBuilder();
         sb.append("EnduroLog beta crash report\n");
         sb.append("time: ").append(stamp()).append('\n');

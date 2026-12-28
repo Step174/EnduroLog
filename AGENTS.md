@@ -1,7 +1,7 @@
 # EnduroLog — Инструкции для AI-агента
 
 ## 1. Архитектура проекта
-- Offline-first приложение для эндуро-мотоциклов (`ru.endurolog.app`, актуальная база: `v1.2.14-beta`, `versionCode=85`).
+- Offline-first приложение для эндуро-мотоциклов (`ru.endurolog.app`, актуальная база: `v1.2.15-beta`, `versionCode=86`).
 - Стек: нативный Java-каркас (`MainActivity`, `AndroidBridge`, `DBHelper`, `TrackRecordingService`, `BetaLogger`) + WebView (`assets/index.html`, `assets/style.css`, `assets/app.js`, MapLibre GL JS).
 - Хранение данных: 100% локально в SQLite (`endurolog.db`), без облака.
 - Темы оформления: «Полевой день» (основная светлая песочная), «Тактика» (тёмный графит/олива), «Эндуро Оранж» (чёрный/оранжевый).
